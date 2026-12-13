@@ -4,28 +4,31 @@ import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { resizeImage } from "@/lib/resizeImages";
+import BecomeHost from "../../components/becomeAnHost/becomeAnHost";
 export default function PropertyBody() {
-
   // hooks
-  const [propertyType, setPropertyType] = useState("");
-  const [location, setLocation] = useState("");
-  const [pricePerNight, setPricePerNight] = useState("");
-  const [maxGuests, setMaxGuests] = useState("");
-  const [bedrooms, setBedrooms] = useState("");
-  const [beds, setBeds] = useState("");
-  const [bathrooms, setBathrooms] = useState("");
-  const [allowsPets, setAllowsPets] = useState("");
-  const [hasWifi, setHasWifi] = useState("");
-  const [hasParking, setHasParking] = useState("");
-  const [description, setDescription] = useState("");
-  const [error, setError] = useState("");
+  const [becomeHost, setBecomeHost] = useState<boolean>(false);
+  const [propertyType, setPropertyType] = useState<string>("");
+  const [location, setLocation] = useState<string>("");
+  const [pricePerNight, setPricePerNight] = useState<string>("");
+  const [maxGuests, setMaxGuests] = useState<string>("");
+  const [bedrooms, setBedrooms] = useState<string>("");
+  const [beds, setBeds] = useState<string>("");
+  const [bathrooms, setBathrooms] = useState<string>("");
+  const [allowsPets, setAllowsPets] = useState<string>("");
+  const [hasWifi, setHasWifi] = useState<string>("");
+  const [hasParking, setHasParking] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
+  const [error, setError] = useState<string>("");
   const router = useRouter();
   const { newProperty } = useAuth();
-  const [status, setStatus] = useState<"loading" | "host" | "error">("loading");
-  const [loading, setLoading] = useState(false);
-  const submittingRef = useRef(false);
+  const [status, setStatus] = useState<
+    "loading" | "host" | "error" | "notHost"
+  >("loading");
+  const [loading, setLoading] = useState<boolean>(false);
+  const submittingRef = useRef<boolean>(false);
 
-  // Imagens da propriedade 
+  // Imagens da propriedade
   const [images, setImages] = useState<Record<string, File | null>>({
     CoverImage: null,
     BedroomImage: null,
@@ -35,14 +38,14 @@ export default function PropertyBody() {
     ExteriorImage: null,
   });
 
-// verifica se o usuário é host 
+  // verifica se o usuário é host
   useEffect(() => {
     async function checkHost() {
       try {
         const res = await fetch("/api/checkHost");
 
         if (res.status === 401) {
-          router.replace("/login");
+          setStatus("notHost");
 
           return;
         }
@@ -66,7 +69,9 @@ export default function PropertyBody() {
 
   if (status === "loading") return <p>Carregando...</p>;
   if (status === "error") {
-    return <p className="text-red-600">Não foi possível verificar sua conta.</p>;
+    return (
+      <p className="text-red-600">Não foi possível verificar sua conta.</p>
+    );
   }
   // handler de imagens, valida se o arquivo é uma imagem
   async function handleImageChange(
@@ -77,7 +82,7 @@ export default function PropertyBody() {
     if (!originalImages) return;
 
     // Valida se o arquivo é uma imagem
-    if(!originalImages.type.startsWith("image/")) {
+    if (!originalImages.type.startsWith("image/")) {
       setError("Por favor, envie apenas arquivos de imagem");
       setImages((prev) => ({ ...prev, [category]: null }));
       e.target.value = "";
@@ -90,7 +95,9 @@ export default function PropertyBody() {
       const resizedImages = await resizeImage(originalImages);
       setImages((prev) => ({ ...prev, [category]: resizedImages }));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Erro ao processar a imagem");
+      setError(
+        err instanceof Error ? err.message : "Erro ao processar a imagem",
+      );
       setImages((prev) => ({ ...prev, [category]: null }));
       e.target.value = "";
     }
@@ -99,7 +106,6 @@ export default function PropertyBody() {
   // handler de submit do formulário
   async function handlePropertySubmit(
     e: React.SyntheticEvent<HTMLFormElement>,
-    
   ) {
     e.preventDefault();
     if (submittingRef.current) return;
@@ -118,12 +124,12 @@ export default function PropertyBody() {
     formData.append("hasWifi", hasWifi);
     formData.append("hasParking", hasParking);
     formData.append("description", description);
-    
+
     Object.entries(images).forEach(([category, file]) => {
       if (file) formData.append(category, file);
     });
     const result = await newProperty(formData);
-    if(result.success) {
+    if (result.success) {
       router.push("/success");
     } else {
       setError(result.message || "não foi possível postar a propriedade");
@@ -133,18 +139,39 @@ export default function PropertyBody() {
   }
 
   // JSX
+  if (status === "notHost") {
+    return (
+      <div className="mx-auto max-w-xl px-4 py-16 text-center">
+        <p
+          role="alert"
+          className="mb-6 rounded-lg px-4 py-3 text-2xl text-neutral-800"
+        >
+        Você ainda não é um host. Torne-se um para publicar um imóvel.
+        <br />
+        Sendo um host, você pode:
+        </p>
+        <ul className="mt-8 space-y-3 text-left">
+          <li>✨ Anunciar seu espaço e receber hóspedes.</li>
+          <li>🏠 Publicar seus imóveis com fotos e descrição</li>
+          <li>💰 Definir o preço por noite</li>
+          <li>👥 Escolher a quantidade de hóspedes, quartos e camas</li>
+          <li>🐾 Informar se aceita pets, tem Wi-Fi e estacionamento</li>
+        </ul>
+
+        <button
+          type="button"
+          onClick={() => setBecomeHost(true)}
+          className="mt-8 rounded-lg bg-pink-600 px-6 py-3 font-semibold text-white"
+        >
+          Quero ser host
+        </button>
+
+        {becomeHost && <BecomeHost closeMenu={() => setBecomeHost(false)} />}
+      </div>
+    );
+  }
   return (
     <div className="text-neutral-600">
-      <div className="flex flex-col items-center text-center max-w-7xl mx-auto border-4 border-neutral-600 shadow-sm">
-        <Image
-          src="https://picsum.photos/3100/500?random=51"
-          alt=""
-          width={1600}
-          height={900}
-          className="object-contain justify-center items-center"
-        />
-      </div>
-
       <div className="flex flex-col items-center text-center max-w-7xl mx-auto mt-12">
         <h1 className="font-semibold text-3xl mb-6">Poste sua propriedade</h1>
       </div>
@@ -464,15 +491,18 @@ export default function PropertyBody() {
               </div>
             </div>
           </div>
-          {error && <span className="block w-full text-center mt-3 text-sm text-red-500">{error}</span>}
+          {error && (
+            <span className="block w-full text-center mt-3 text-sm text-red-500">
+              {error}
+            </span>
+          )}
           {/* SUBMIT */}
           <button
             type="submit"
             disabled={loading}
-
             className="bg-neutral-800 text-white font-bold rounded-lg p-4 hover:bg-neutral-700 mb-30 mt-10"
           >
-             {loading ? "Publicando..." : "Publicar"}
+            {loading ? "Publicando..." : "Publicar"}
           </button>
         </form>
       </div>
