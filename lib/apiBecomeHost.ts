@@ -1,9 +1,10 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
+// Types
 type Props = {
     email: string
     password: string
 }
-
+// chamada à API
 export async function BecomeHostApi({email, password}: Props) {
     try {
     const res = await fetch(`${API_URL}/becomeHost`, {
@@ -11,6 +12,7 @@ export async function BecomeHostApi({email, password}: Props) {
         headers: {"Content-Type": "application/json"},
         body: JSON.stringify({email, password}),
     })
+    // verifica se o envio ocorreu com sucesso
     if (!res.ok) {
         const data = await res.json().catch(() =>({}));
         return {success : false, message: data.error ?? "Erro ao tornar-se host"}
