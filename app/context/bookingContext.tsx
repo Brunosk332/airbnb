@@ -13,7 +13,6 @@ const context = createContext<BookingDates | null>(null);
 export function BookingDatesProvider({ children }: { children: ReactNode }) {
     const [checkIn, setCheckIn] = useState<Date | null>(null);
     const [checkOut, setCheckOut] = useState<Date | null> (null);
-    if (checkIn && checkOut && checkIn > checkOut) console.log("checkIn > checkOut")
     return (
         <context.Provider value={{ checkIn, setCheckIn, checkOut, setCheckOut }}>
             {children}
