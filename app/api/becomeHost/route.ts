@@ -17,19 +17,19 @@ export async function POST(request: Request) {
 
     const { email, password } = await request.json();
 
-    const result = await pool.query(
+    const verifyEmail = await pool.query(
       "SELECT * FROM airbnb.users WHERE email = $1",
       [email],
     );
 
-    if (result.rows.length === 0) {
+    if (verifyEmail.rows.length === 0) {
       return NextResponse.json(
         { error: "E-mail ou senha incorretos" },
         { status: 401 },
       );
     }
 
-    const user = result.rows[0];
+    const user = verifyEmail.rows[0];
 
     const passwordMatches = await bcrypt.compare(password, user.password_hash);
 
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
     }
 
     const update = await pool.query(
-      "UPDATE airbnb.users SET is_host = true WHERE id = $1 RETURNING id, name, email, is_host",
+      "UPDATE airbnb.users SET is_host = true WHERE id = $1",
       [user.id],
     );
     if (update.rowCount === 0) {
