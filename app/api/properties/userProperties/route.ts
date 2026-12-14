@@ -2,6 +2,7 @@ import { getSessionUser } from "@/lib/auth";
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 export async function GET() {
+    // verifica se o usuário está logado
   const user = await getSessionUser();
   if (!user) {
     return NextResponse.json(
@@ -10,6 +11,7 @@ export async function GET() {
     );
   }
   try {
+    // seleciona as propriedades do usuário
     const properties = await pool.query(
       `SELECT p.*, i.url AS cover FROM airbnb.properties p JOIN airbnb.images i ON i.property_id = p.id and category ='cover'  WHERE host_id = $1`,
       [user.user_id],
