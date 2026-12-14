@@ -40,4 +40,17 @@ export async function bookings(
   } catch {
     return { success: false };
   }
+}
+export async function pastBookings(){
+  try{
+    const res = await fetch(`${API_URL}/bookings/past`);
+    if (!res.ok){
+      const data = await res.json().catch(() => ({}))
+      return {success: false, message: data.error}
+    }
+    const data = await res.json().catch(() => ({}))
+    return {success: true, data}
+  } catch{
+    return {success: false, message: "Erro de conexão" }
+  }
 } 
