@@ -11,7 +11,8 @@ export async function getUserProperties(){
         return{success: false, message: data.error ?? "erro ao buscar propriedades"}
     }
     // retorna as propriedades
-    return {success: true}
+    const data = await res.json().catch(() => ({}));
+    return {success: true, data}
     } catch {
         return {success: false, message: "Erro de conexão"}
     }
