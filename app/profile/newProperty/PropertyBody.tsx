@@ -1,10 +1,10 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { resizeImage } from "@/lib/resizeImages";
 import BecomeHost from "../../components/becomeHost/becomeHost";
 import SuccessMenu from "./successMenu";
+import { checkHost } from "@/lib/apiHost";
 import { Tab } from "../profileTab";
 type Props = {
   tab: (tab: Tab) => void;
@@ -24,7 +24,6 @@ export default function PropertyBody({tab}: Props) {
   const [hasParking, setHasParking] = useState("false");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-  const router = useRouter();
   const { newProperty } = useAuth();
   const [status, setStatus] = useState<
     "loading" | "host" | "error" | "notHost"
@@ -46,32 +45,25 @@ export default function PropertyBody({tab}: Props) {
 
   // verifica se o usuário é host
   useEffect(() => {
-    async function checkHost() {
+    async function checkUserHost() {
       try {
-        const res = await fetch("/api/checkHost");
+        const res = await checkHost();
 
-        if (res.status === 401) {
+        if (!res.success) {
+          setStatus(res.status === 401 ? "notHost" : "error");
+          return;
+        }
+        if (!res.data.isHost) {
           setStatus("notHost");
-
           return;
         }
-        if (!res.ok) {
-          setStatus("error");
-          return;
-        }
-        const data = await res.json();
-        if (!data.isHost) {
-          router.replace("/becomeAnHost");
-          return;
-        }
-
-        setStatus("host");
+        setStatus(res.data.isHost ? "host" : "notHost" );
       } catch {
         setStatus("error");
       }
     }
-    checkHost();
-  }, [router]);
+    checkUserHost();
+  }, []);
 
   if (status === "loading") return <p>Carregando...</p>;
   if (status === "error") {
@@ -154,7 +146,7 @@ export default function PropertyBody({tab}: Props) {
     }
   }
 
-  // JSX
+  // exibe caso o usuáario não for host
   if (status === "notHost") {
     return (
       <div className="mx-auto max-w-xl px-4 py-16 text-center">
@@ -186,6 +178,7 @@ export default function PropertyBody({tab}: Props) {
       </div>
     );
   }
+  // exibe caso o usuário for host 
   return (
     <div className="text-neutral-600">
       <div className="flex flex-col items-center text-center max-w-7xl mx-auto mt-12">

@@ -1,4 +1,4 @@
-import { BecomeHostApi } from "@/lib/apiBecomeHost";
+import { BecomeHostApi } from "@/lib/apiHost";
 import { useState, useRef } from "react";
 type Props = {
   closeMenu: () => void;
