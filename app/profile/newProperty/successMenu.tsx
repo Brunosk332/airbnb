@@ -1,9 +1,10 @@
 import { Tab } from "../profileTab";
+// types
 type Props = {
   closeMenu: () => void;
   setTab: (tab: Tab) => void;
 };
-
+// page com parâmetro para fechar o menu e para mudar de aba
 export default function SuccessMenu({ closeMenu, setTab }: Props) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
@@ -13,7 +14,7 @@ export default function SuccessMenu({ closeMenu, setTab }: Props) {
         aria-labelledby="property-success-title"
         className="w-full max-w-md rounded-2xl bg-white p-8 text-center text-neutral-900 shadow-xl"
       >
-        <span className="text-5xl">🎉</span>
+        <span className="text-5xl"></span>
 
         <h1 id="property-success-title" className="mt-4 text-2xl font-bold">
           Propriedade publicada!
