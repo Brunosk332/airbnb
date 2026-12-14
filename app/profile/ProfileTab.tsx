@@ -6,8 +6,9 @@ import PastBookings from "./pastBookings";
 import Bookings from "./bookings";
 import PropertyBody from "./newProperty/propertyBody";
 import Reviews from "./reviewsTab"
+import MyProperties from "./properties";
 // types
-export type Tab = "aboutMe" | "bookings" | "pastBookings" | "connections" | "newProperty" | "reviews";
+export type Tab = "aboutMe" | "bookings" | "pastBookings" | "connections" | "newProperty" | "reviews" | "properties";
 
 // page
 export default function ProfileTabs() {
@@ -21,6 +22,7 @@ export default function ProfileTabs() {
     { id: "bookings", label: "Viagens", icon: "📝" },
     { id: "pastBookings", label: "Viagens anteriores", icon: "🧳" },
     { id: "connections", label: "Conexões", icon: "👥" },
+    {id: "properties", label: "Minhas Propriedades", icon: "🏠" },
     { id: "newProperty", label: "Nova propriedade", icon: "➕"},
     {id: "reviews", label: "Avaliações", icon: "⭐" }
   ];
@@ -59,6 +61,7 @@ export default function ProfileTabs() {
         {activeTab === "bookings" && <BookingsTab />}
         {activeTab === "pastBookings" && <PastBookingsTab />}
         {activeTab === "connections" && <ConectionsTab />}
+        {activeTab === "properties" && <PropertiesTab />}
         {activeTab === "newProperty" && <NewPropertyTab setActiveTab={setActiveTab} />}
         {activeTab === "reviews" && <ReviewsTab />}
       </div>
@@ -139,6 +142,13 @@ function ConectionsTab() {
       </div>
     </div>
   );
+}
+function PropertiesTab(){
+  return(
+  <div>
+    <MyProperties />
+  </div>
+  )
 }
 function NewPropertyTab({setActiveTab}: { setActiveTab: (tab: Tab) => void }) {
   return (
