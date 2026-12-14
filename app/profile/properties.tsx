@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { getUserProperties } from "@/lib/apiProperties";
 import Image from "next/image";
 import { Tab } from "./profileTab";
+// types
 type Props = {
     tab: (tab: Tab) => void;
   }
@@ -21,12 +22,12 @@ interface Property {
   has_parking: boolean;
   cover: string;
 }
-
+// page com parâmetro para mudar de aba
 export default function MyProperties({tab}: Props) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
+// busca as propriedades do usuário
   useEffect(() => {
     async function load() {
       try {
@@ -44,10 +45,10 @@ export default function MyProperties({tab}: Props) {
     }
     load();
   }, []);
-
+// exibe na tela caso aconteça erro ou ainda esteja buscando as propriedades
   if (loading) return <p>Carregando...</p>;
   if (error) return <p className="text-red-600">{error}</p>;
-
+// exibe na tela se não houverem propriedades
   if (properties.length === 0) {
     return (
       <div>
@@ -78,7 +79,7 @@ export default function MyProperties({tab}: Props) {
       </div>
     );
   }
-
+// JSX principal com as propriedades
   return (
     <div>
       <h2 className="text-2xl font-semibold mb-6">Minhas propriedades</h2>
