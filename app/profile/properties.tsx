@@ -2,6 +2,11 @@
 import { useState, useEffect } from "react";
 import { getUserProperties } from "@/lib/apiProperties";
 import Image from "next/image";
+import { Tab } from "./profileTab";
+type Props = {
+    tab: (tab: Tab) => void;
+  }
+
 interface Property {
   id: number;
   type: string;
@@ -17,7 +22,7 @@ interface Property {
   cover: string;
 }
 
-export default function MyProperties() {
+export default function MyProperties({tab}: Props) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -47,9 +52,29 @@ export default function MyProperties() {
     return (
       <div>
         <h2 className="text-2xl font-semibold mb-8">Minhas propriedades</h2>
-        <p className="text-center text-neutral-600">
-          Você ainda não publicou nenhuma propriedade.
-        </p>
+        <div className="flex flex-col items-center text-center max-w-sm mx-auto mt-12">
+          <div className="relative w-48 h-48 mb-6">
+            <Image
+              src="https://picsum.photos/300/300?random=52"
+              alt=""
+              fill
+              sizes="192px"
+              className="object-contain"
+            />
+          </div>
+          <h3 className="text-xl font-bold mb-2">Anuncie seu primeiro espaço</h3>
+          <p className="text-neutral-600 mb-6">
+            Publique sua propriedade com fotos, preço e comodidades para começar
+            a receber hóspedes.
+          </p>
+          <button
+            type="button"
+            onClick={() => tab("newProperty")}
+            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors"
+          >
+            Publicar propriedade
+          </button>
+        </div>
       </div>
     );
   }

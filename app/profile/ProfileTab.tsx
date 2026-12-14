@@ -5,10 +5,17 @@ import { useAuth } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
 import Bookings from "./bookings";
 import PropertyBody from "./newProperty/propertyBody";
-import Reviews from "./reviewsTab"
+import Reviews from "./reviewsTab";
 import MyProperties from "./properties";
 // types
-export type Tab = "aboutMe" | "bookings" | "pastBookings" | "connections" | "newProperty" | "reviews" | "properties";
+export type Tab =
+  | "aboutMe"
+  | "bookings"
+  | "pastBookings"
+  | "connections"
+  | "newProperty"
+  | "reviews"
+  | "properties";
 
 // page
 export default function ProfileTabs() {
@@ -22,12 +29,12 @@ export default function ProfileTabs() {
     { id: "bookings", label: "Viagens", icon: "📝" },
     { id: "pastBookings", label: "Viagens anteriores", icon: "🧳" },
     { id: "connections", label: "Conexões", icon: "👥" },
-    {id: "properties", label: "Minhas Propriedades", icon: "🏠" },
-    { id: "newProperty", label: "Nova propriedade", icon: "➕"},
-    {id: "reviews", label: "Avaliações", icon: "⭐" }
+    { id: "properties", label: "Minhas Propriedades", icon: "🏠" },
+    { id: "newProperty", label: "Nova propriedade", icon: "➕" },
+    { id: "reviews", label: "Avaliações", icon: "⭐" },
   ];
 
-// seção de navegação
+  // seção de navegação
   return (
     <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] max-w-6xl w-full mx-auto px-4 py-10 gap-8">
       {/* Sidebar */}
@@ -44,7 +51,7 @@ export default function ProfileTabs() {
             >
               {tab.id === "aboutMe" ? (
                 <span className="w-8 h-8 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center font-semibold">
-                    {initial}
+                  {initial}
                 </span>
               ) : (
                 <span className="text-xl">{tab.icon}</span>
@@ -57,12 +64,16 @@ export default function ProfileTabs() {
 
       {/* Conteúdo */}
       <div>
-        {activeTab === "aboutMe" && <AboutMeTab initial={initial} name={user?.name} />}
+        {activeTab === "aboutMe" && (
+          <AboutMeTab initial={initial} name={user?.name} />
+        )}
         {activeTab === "bookings" && <BookingsTab />}
         {activeTab === "pastBookings" && <PastBookingsTab />}
         {activeTab === "connections" && <ConectionsTab />}
-        {activeTab === "properties" && <PropertiesTab />}
-        {activeTab === "newProperty" && <NewPropertyTab setActiveTab={setActiveTab} />}
+        {activeTab === "properties" && <PropertiesTab setActiveTab={setActiveTab} />}
+        {activeTab === "newProperty" && (
+          <NewPropertyTab setActiveTab={setActiveTab} />
+        )}
         {activeTab === "reviews" && <ReviewsTab />}
       </div>
     </div>
@@ -70,7 +81,6 @@ export default function ProfileTabs() {
 }
 // perfil do usuário
 function AboutMeTab({ initial, name }: { initial: string; name?: string }) {
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -111,25 +121,26 @@ function AboutMeTab({ initial, name }: { initial: string; name?: string }) {
   );
 }
 function BookingsTab() {
-  return (
-      <Bookings />
-  );
+  return <Bookings />;
 }
 
 // viagens anteriores
 function PastBookingsTab() {
-  return (
-      <PastBookings />
-  );
+  return <PastBookings />;
 }
-// conexões / amigos 
+// conexões / amigos
 function ConectionsTab() {
   return (
     <div>
       <h2 className="text-2xl font-semibold mb-8">Conexões</h2>
       <div className="flex flex-col items-center text-center max-w-sm mx-auto mt-12">
         <div className="relative w-64 h-40 mb-6">
-          <Image src="https://picsum.photos/400/250?random=51" alt="" fill className="object-contain" />
+          <Image
+            src="https://picsum.photos/400/250?random=51"
+            alt=""
+            fill
+            className="object-contain"
+          />
         </div>
         <p className="text-neutral-700 mb-6">
           Ao participar de uma experiência ou convidar alguém para uma viagem,
@@ -143,24 +154,28 @@ function ConectionsTab() {
     </div>
   );
 }
-function PropertiesTab(){
-  return(
-  <div>
-    <MyProperties />
-  </div>
-  )
-}
-function NewPropertyTab({setActiveTab}: { setActiveTab: (tab: Tab) => void }) {
+function PropertiesTab({ setActiveTab }: { setActiveTab: (tab: Tab) => void }) {
   return (
     <div>
-< PropertyBody tab={setActiveTab} />
+      <MyProperties tab={setActiveTab} />
     </div>
-  )
+  );
+}
+function NewPropertyTab({
+  setActiveTab,
+}: {
+  setActiveTab: (tab: Tab) => void;
+}) {
+  return (
+    <div>
+      <PropertyBody tab={setActiveTab} />
+    </div>
+  );
 }
 function ReviewsTab() {
   return (
-  <div>
-  <Reviews/>
-  </div>
-  )
+    <div>
+      <Reviews />
+    </div>
+  );
 }
