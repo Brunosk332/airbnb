@@ -32,8 +32,8 @@ export async function bookings(
     });
     // Verifica se foi possível reservar
     if (!res.ok) {
-      const err = await res.json().catch(() =>({}));
-      return { success: false, message: err.error ?? err.message };
+      const data = await res.json().catch(() =>({}));
+      return { success: false, message: data.error ?? data.message };
     }
     
     const data = await res.json().catch(() => ({}));
@@ -57,5 +57,22 @@ export async function pastBookings(){
     return {success: true, data}
   } catch{
     return {success: false, message: "Erro de conexão" }
+  }
+}
+// função para buscar as propriedades que o usuário ainda vai visitar ou está visitando
+export async function currentBookings(){
+  try{
+    // busca as reservaas
+    const res = await fetch(`${API_URL}/bookings/current`);
+    // verifica se foi possível buscar as reservas
+    if (!res.ok){
+      const data = await res.json().catch(() => ({}));
+      return {success: false, message: data.error ?? "Erro ao buscar reservas"}
+    }
+    // retorna as reservas
+    const data = await res.json().catch(() => ({}));
+    return {success: true, data}
+  } catch{
+    return {success: false, message: "Erro de conexão"}
   }
 } 
