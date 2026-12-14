@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
+import { pastBookings } from "@/lib/apiBooking";
 //  types
 interface Booking {
   id: number;
@@ -23,9 +24,9 @@ export default function PastBookings() {
   useEffect(() => {
     async function fetchBookings() {
       try {
-        const res = await fetch("http://localhost:3000/api/bookings/past");
-        if (!res.ok) return;
-        setBookings(await res.json());
+        const res = await pastBookings()
+        if (!res.success) return;
+        setBookings(res.data);
       } finally {
         setLoading(false);
       }
