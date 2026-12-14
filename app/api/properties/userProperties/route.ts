@@ -11,7 +11,7 @@ export async function GET() {
   }
   try {
     const properties = await pool.query(
-      `SELECT p.*. i.url FROM airbnb.properties p JOIN airbnb.image i ON i.property_id = p.id and category ='cover'  WHERE host_id = $1`,
+      `SELECT p.*, i.url AS cover FROM airbnb.properties p JOIN airbnb.images i ON i.property_id = p.id and category ='cover'  WHERE host_id = $1`,
       [user.user_id],
     );
     if (properties.rows.length === 0) {
