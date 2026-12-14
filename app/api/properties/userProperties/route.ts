@@ -14,12 +14,6 @@ export async function GET() {
       `SELECT p.*, i.url AS cover FROM airbnb.properties p JOIN airbnb.images i ON i.property_id = p.id and category ='cover'  WHERE host_id = $1`,
       [user.user_id],
     );
-    if (properties.rows.length === 0) {
-      return NextResponse.json(
-        { error: "Você ainda não publicou nenhuma propriedade" },
-        { status: 404 },
-      );
-    }
     return NextResponse.json(properties.rows);
   } catch (error) {
     console.error(error);
