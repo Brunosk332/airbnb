@@ -7,7 +7,7 @@ import Bookings from "./bookings";
 import PropertyBody from "./newProperty/PropertyBody";
 import Reviews from "./reviewsTab"
 // types
-type Tab = "aboutMe" | "bookings" | "pastBookings" | "connections" | "newProperty" | "reviews";
+export type Tab = "aboutMe" | "bookings" | "pastBookings" | "connections" | "newProperty" | "reviews";
 
 // page
 export default function ProfileTabs() {
@@ -59,7 +59,7 @@ export default function ProfileTabs() {
         {activeTab === "bookings" && <BookingsTab />}
         {activeTab === "pastBookings" && <PastBookingsTab />}
         {activeTab === "connections" && <ConectionsTab />}
-        {activeTab === "newProperty" && <NewPropertyTab />}
+        {activeTab === "newProperty" && <NewPropertyTab setActiveTab={setActiveTab} />}
         {activeTab === "reviews" && <ReviewsTab />}
       </div>
     </div>
@@ -140,10 +140,10 @@ function ConectionsTab() {
     </div>
   );
 }
-function NewPropertyTab() {
+function NewPropertyTab({setActiveTab}: { setActiveTab: (tab: Tab) => void }) {
   return (
     <div>
-< PropertyBody />
+< PropertyBody tab={setActiveTab} />
     </div>
   )
 }
