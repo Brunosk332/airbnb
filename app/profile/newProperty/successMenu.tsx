@@ -1,4 +1,4 @@
-import { Tab } from "../ProfileTab";
+import { Tab } from "../profileTab";
 type Props = {
   closeMenu: () => void;
   setTab: (tab: Tab) => void;

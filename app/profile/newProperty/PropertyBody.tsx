@@ -5,7 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { resizeImage } from "@/lib/resizeImages";
 import BecomeHost from "../../components/becomeHost/becomeHost";
 import SuccessMenu from "./successMenu";
-import { Tab } from "../ProfileTab";
+import { Tab } from "../profileTab";
 type Props = {
   tab: (tab: Tab) => void;
 }
