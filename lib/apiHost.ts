@@ -25,6 +25,7 @@ export async function BecomeHostApi({ email, password }: Props) {
     return { success: false, message: "Erro de conexão" };
   }
 }
+// função para checar se o usuário é host
 export async function checkHost() {
   try {
     // chama a API
@@ -35,12 +36,13 @@ export async function checkHost() {
       return {
         success: false,
         message: data.error ?? "erro ao verificar se o usuário é host",
+        status: res.status
       };
     }
     // retorna se o usuário é host
     const data = await res.json().catch(() => ({}));
     return { success: true, data };
   } catch {
-    return { success: false, message: "Erro de conexão" };
+    return { success: false, message: "Erro de conexão"};
   }
 }
