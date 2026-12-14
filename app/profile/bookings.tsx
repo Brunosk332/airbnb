@@ -1,3 +1,4 @@
+import { currentBookings } from "@/lib/apiBooking";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 //  types
@@ -17,15 +18,16 @@ interface Booking {
 }
 // page
 export default function Bookings() {
+  // hooks
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
-//  fetch que retorna as viagens atuais
+  //  fetch que retorna as viagens atuais
   useEffect(() => {
     async function fetchBookings() {
       try {
-        const res = await fetch("http://localhost:3000/api/bookings/current");
-        if (!res.ok) return;
-        setBookings(await res.json());
+        const res = await currentBookings();
+        if (!res.success) return;
+        setBookings(await res.data);
       } finally {
         setLoading(false);
       }
@@ -69,46 +71,46 @@ transition-colors"
   // se tiver reservas, exibe as viagens atuais
   return (
     <div>
-  <h1 className="text-2xl font-semibold mb-6">Viagens</h1>
+      <h1 className="text-2xl font-semibold mb-6">Viagens</h1>
 
-  {bookings.map((booking: Booking) => (
-    <div
-      key={booking.id}
-      className="grid grid-cols-[128px_1fr_1fr_auto] items-start gap-6 rounded-xl border border-neutral-200 p-4 mb-4 pr-10"
-    >
-      {/* imagem de capa */}
-      {booking.cover && (
-        <Image
-          src={booking.cover}
-          alt={booking.location}
-          width={128}
-          height={128}
-          className="aspect-square shrink-0 rounded-xl object-cover"
-        />
-      )}
+      {bookings.map((booking: Booking) => (
+        <div
+          key={booking.id}
+          className="grid grid-cols-[128px_1fr_1fr_auto] items-start gap-6 rounded-xl border border-neutral-200 p-4 mb-4 pr-10"
+        >
+          {/* imagem de capa */}
+          {booking.cover && (
+            <Image
+              src={booking.cover}
+              alt={booking.location}
+              width={128}
+              height={128}
+              className="aspect-square shrink-0 rounded-xl object-cover"
+            />
+          )}
 
-      {/* tipo, localização e estrelas */}
-      <div className="flex flex-col gap-1">
-        <p className="text-lg font-semibold">{booking.type}</p>
-        <p className="text-neutral-600">{booking.location}</p>
-        <p className="text-neutral-600">{booking.rating} estrelas</p>
-      </div>
+          {/* tipo, localização e estrelas */}
+          <div className="flex flex-col gap-1">
+            <p className="text-lg font-semibold">{booking.type}</p>
+            <p className="text-neutral-600">{booking.location}</p>
+            <p className="text-neutral-600">{booking.rating} estrelas</p>
+          </div>
 
-      {/* check-in, check-out e hóspedes */}
-      <div className="flex flex-col gap-1">
-        <p className="text-neutral-600">Check-in: {booking.check_in}</p>
-        <p className="text-neutral-00">Check-out: {booking.check_out}</p>
-        <p className="text-neutral-600">Hóspedes: {booking.guests}</p>
-      </div>
+          {/* check-in, check-out e hóspedes */}
+          <div className="flex flex-col gap-1">
+            <p className="text-neutral-600">Check-in: {booking.check_in}</p>
+            <p className="text-neutral-00">Check-out: {booking.check_out}</p>
+            <p className="text-neutral-600">Hóspedes: {booking.guests}</p>
+          </div>
 
-      {/* preço, pagamento  e id*/}
-      <div className="flex flex-col gap-1">
-        <p className="font-semibold">R$ {booking.total_price}</p>
-        <p className="text-neutral-600">{booking.payment_method}</p>
-        <p className="text-neutral-600">ID: {booking.property_id}</p>
-      </div>
+          {/* preço, pagamento  e id*/}
+          <div className="flex flex-col gap-1">
+            <p className="font-semibold">R$ {booking.total_price}</p>
+            <p className="text-neutral-600">{booking.payment_method}</p>
+            <p className="text-neutral-600">ID: {booking.property_id}</p>
+          </div>
+        </div>
+      ))}
     </div>
-  ))}
-</div>
   );
 }
