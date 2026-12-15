@@ -37,6 +37,7 @@ export async function POST(request: Request) {
       expires: expiresAt,
       path: "/",
       secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
     });
 
     return NextResponse.json({ id: user.id, name: user.name, email: user.email, is_host: user.is_host });
