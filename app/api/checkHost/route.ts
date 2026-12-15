@@ -1,34 +1,25 @@
 import pool from "@/lib/db";
-import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
-
-export async function GET(request: NextRequest) {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get("sessionToken")?.value;
-
-  if (!sessionToken) {
-    return NextResponse.json({ isHost: false }, { status: 401 });
-  }
+import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/auth";
+// API
+export async function GET() {
   try {
-    const verifyUser = await pool.query(
-      "SELECT * FROM airbnb.sessions WHERE session_token = $1",
-      [sessionToken],
-    );
-
-    if (verifyUser.rows.length === 0) {
+    // pega a sessão do usuário
+    const user = await getSessionUser();
+    // verifica se o usuáario está logado
+    if (!user) {
       return NextResponse.json({ isHost: false }, { status: 401 });
     }
-
+    // verifica se o usuário é host
     const verifyHost = await pool.query(
-      "SELECT (is_host) FROM airbnb.users WHERE id = $1",
-      [verifyUser.rows[0].user_id],
+      "SELECT is_host FROM airbnb.users WHERE id = $1",
+      [user.user_id],
     );
- console.log("valor",verifyHost.rows[0].is_host, typeof verifyHost.rows[0].is_host);
+    // retorna false se o usuário não for host
     if (!verifyHost.rows[0].is_host === true) {
       return NextResponse.json({ isHost: false }, { status: 401 });
     }
-
+   // retorna true se o usuário for host
     return NextResponse.json({ isHost: true }, { status: 200 });
   } catch (error) {
     console.error(error);
@@ -36,7 +27,7 @@ export async function GET(request: NextRequest) {
       { isHost: false },
       {
         status: 500,
-      }, 
+      },
     );
   }
 }
