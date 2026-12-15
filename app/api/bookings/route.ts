@@ -2,15 +2,13 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { DatabaseError } from "pg";
-import { todayInBrasilia, tomorrowInBrasilia } from "@/lib/dates";
+import { tomorrowInBrasilia } from "@/lib/dates";
+// API
 export async function POST(request: Request) {
-  // cria uma variável com a data atual em UTC
-  const CurrentDate = todayInBrasilia()
   try {
     // verifica se o usuario  está logado
-    const session = await getSessionUser();
-    const guestId = session.user_id;
-    if (!guestId) {
+    const user = await getSessionUser();
+    if (!user) {
       return NextResponse.json(
         { error: "Precisa estar logado em uma conta" },
         { status: 401 },
@@ -52,12 +50,12 @@ export async function POST(request: Request) {
     if (verifyProperty.rows.length === 0) {
       return NextResponse.json(
         { error: "Propriedade não encontrada" },
-        { status: 400 },
+        { status: 404 },
       );
     }
 
     // garante que o host da propriedade não possa reservar sua propriedade
-    if (verifyProperty.rows[0].host_id === guestId) {
+    if (verifyProperty.rows[0].host_id === user.user_id) {
       return NextResponse.json(
         { error: "Você não pode reservar esta propriedade" },
         { status: 400 },
@@ -79,18 +77,18 @@ export async function POST(request: Request) {
 
       //transforma o timestamp em um objeto date em UTC
       const date = new Date(Date.UTC(year, month - 1, day));
-      // verifica se a data gerada a pssssartir do timestamp é igual a data passada pelo usuário, bloqueia datas que não existem
+      // verifica se a data gerada a partir do timestamp é igual a data passada pelo usuário, bloqueia datas que não existem
       return (
         date.getUTCFullYear() === year &&
         date.getUTCMonth() === month - 1 &&
         date.getUTCDate() === day
       );
     }
-    // chama a função de validar data no checkin e chemckout
+    // chama a função de validar data no checkin e checkout
     if (!isValidDate(check_in) || !isValidDate(check_out)) {
       return NextResponse.json({ error: "Data inválida" }, { status: 400 });
     }
-    // transforma a data em um objeto date em UTC formato timestamp
+    // transforma a data em um objeto date em UTC-3 formato timestamp
     const checkIn = new Date(`${check_in}T00:00:00-03:00`);
     const checkOut = new Date(`${check_out}T00:00:00-03:00`);
     // se checkin for maior ou igual a checkout retorna erro
@@ -111,7 +109,7 @@ export async function POST(request: Request) {
 
     // verifica se a propriedade está disponível para reservar no dia informado
     const verifyIfBookingExists = await pool.query(
-      "SELECT id FROM airbnb.bookings WHERE property_id = $1 AND check_in < $3 AND check_out > $2",
+      "SELECT id FROM airbnb.bookings WHERE property_id = $1 AND  status = 'confirmed' AND check_in < $3 AND check_out > $2",
       [property_id, checkIn, checkOut],
     );
     if (verifyIfBookingExists.rows.length > 0) {
@@ -131,7 +129,7 @@ export async function POST(request: Request) {
     if (paymentMethod === "pix") {
       total_price = pricePerNight * nights;
     } else if (paymentMethod === "card") {
-      total_price = pricePerNight * nights * 1.108;
+      total_price = Math.round(pricePerNight * nights * 1.108);
     } else {
 
       return NextResponse.json(
@@ -163,7 +161,7 @@ export async function POST(request: Request) {
         check_out,
         total_price,
         guestsNumber,
-        guestId,
+        user.user_id,
         paymentMethod,
         "confirmed",
       ],
