@@ -1,6 +1,6 @@
 const BR_TZ = "America/Sao_Paulo";
 // retorna a data atual em uTc-3 
-export function todayInBrasilia(): Date {
+export function TodayInBrasilia(): Date {
   // en-CA formata como YYYY-MM-DD
   const today = new Intl.DateTimeFormat("pt-BR", {
     timeZone: BR_TZ,
@@ -31,9 +31,21 @@ export function formatDate(date: Date | null) {
 }
 
 // retorna a data de amanhã em uTc-3
-const currentDate = todayInBrasilia();
-export function tomorrowInBrasilia(): Date {
+const currentDate = TodayInBrasilia();
+export function TomorrowInBrasilia(): Date {
   const tomorrow = new Date(currentDate);
   tomorrow.setDate(tomorrow.getDate() + 1);
   return tomorrow;
+}
+function toYyyyMmDd(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+// retorna a data de amanhã como YYYY-MM-DD
+export function TomorrowInBrasiliaFormatted(): string {
+  const tomorrow = addDays(TodayInBrasilia(), 1);
+  return toYyyyMmDd(tomorrow);
 }
