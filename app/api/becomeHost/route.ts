@@ -5,17 +5,27 @@ import bcrypt from "bcryptjs";
 // API
 export async function POST(request: Request) {
   try {
-    // user's session
+    // sessão do usuário
     const userId = await getSessionUser();
-
+    // verifica se a sessão é válida
     if (!userId) {
       return NextResponse.json(
         { error: "Precisa estar logado em uma conta" },
         { status: 401 },
       );
     }
-    // request body
-    const { email, password } = await request.json();
+    // corpo da requisição
+    const body = await request.json().catch(() => null);
+    const email =
+      typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body?.password === "string" ? body.password : "";
+    // verifica se o usuário enviou os dados
+    if (!email || !password) {
+      return NextResponse.json(
+        { error: "E-mail e senha são obrigatórios" },
+        { status: 400 },
+      );
+    }
 
     // check if the email belongs to this user's account
     const verifyEmail = await pool.query(
@@ -41,17 +51,10 @@ export async function POST(request: Request) {
       );
     }
     // database update
-    const update = await pool.query(
+    await pool.query(
       "UPDATE airbnb.users SET is_host = true WHERE id = $1 AND email = $2",
       [userId.user_id, email],
     );
-    if (update.rowCount === 0) {
-      return NextResponse.json(
-        { error: "Erro ao tornar-se anfitrião" },
-        { status: 500 },
-      );
-    }
-
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     console.error(error);
