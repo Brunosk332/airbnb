@@ -1,15 +1,21 @@
 import { NextResponse } from "next/server";
 import pool from "@/lib/db";
-import { cookies } from "next/headers";
+import { getSessionUser } from "@/lib/auth";
 
 export async function GET() {
   // pega o token da sessão do usuário
-    const cookieStore = await cookies();
-    const sessionToken = cookieStore.get("sessionToken")?.value
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json(
+      { error: "você precisa estar logado em uma conta" },
+      { status: 401 },
+    );
+  }
+
   try {
-    // busca as propriedades que o usuário já reservou anteriormente 
+    // busca as propriedades que o usuário já reservou anteriormente
     const result = await pool.query(
-        `SELECT bookings.id,
+      `SELECT bookings.id,
                 bookings.property_id,
                 bookings.check_in::text  AS check_in,
                 bookings.check_out::text AS check_out,
@@ -29,8 +35,9 @@ export async function GET() {
            AND bookings.status = 'confirmed'
            AND bookings.check_out <= CURRENT_DATE
          ORDER BY bookings.check_in DESC`,
-        [sessionToken]
-      );
+      [user.session_token],
+    );
+
     return NextResponse.json(result.rows);
   } catch (error) {
     console.error(error);
