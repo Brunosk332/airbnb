@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { DatabaseError } from "pg";
-import { tomorrowInBrasilia } from "@/lib/dates";
+import { TomorrowInBrasiliaFormatted, } from "@/lib/dates";
 // API
 export async function POST(request: Request) {
   try {
@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       check_out,
       paymentMethod,
       guests,
-    } = await request.json();
+    } = await request.json().catch(() => null);
     
     //transforma a const guest  em um numero
     const guestsNumber = Number(guests);
@@ -58,10 +58,20 @@ export async function POST(request: Request) {
     if (verifyProperty.rows[0].host_id === user.user_id) {
       return NextResponse.json(
         { error: "Você não pode reservar esta propriedade" },
+        { status: 403 },
+      );
+    }
+    // verifica se o número de hóspedes é um número inteiro entre 1 e max_guests
+    if (
+      !Number.isInteger(guestsNumber) ||
+      guestsNumber < 1 ||
+      guestsNumber > verifyProperty.rows[0].max_guests
+    ) {
+      return NextResponse.json(
+        { error: "Número de hóspedes inválido" },
         { status: 400 },
       );
     }
-
     // cria uma regex para validar se a data esta no formato certo
     const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
     if (!dateRegex.test(check_in) || !dateRegex.test(check_out)) {
@@ -89,45 +99,33 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Data inválida" }, { status: 400 });
     }
     // transforma a data em um objeto date em UTC-3 formato timestamp
-    const checkIn = new Date(`${check_in}T00:00:00-03:00`);
-    const checkOut = new Date(`${check_out}T00:00:00-03:00`);
     // se checkin for maior ou igual a checkout retorna erro
-    if (checkIn >= checkOut) {
+    if (check_in >= check_out) {
       return NextResponse.json(
         { error: "Data de check-out deve ser depois do check-in" },
         { status: 400 },
       );
     }
-    // cria um objeto date com a data do dia seguinte para garantiur que o usuario tenha reservado com pelo menos 1 dia de antecedência
-    const NextDay = tomorrowInBrasilia();
-    if (checkIn < NextDay) {
+    // cria uma const com a data do dia seguinte para garantiur que o usuario tenha reservado com pelo menos 1 dia de antecedência
+    const NextDay = TomorrowInBrasiliaFormatted();
+    if (check_in < NextDay) {
       return NextResponse.json(
         { error: "Você precisa reservar com pelo menos 1 dia de antecedência" },
         { status: 400 },
       );
     }
 
-    // verifica se a propriedade está disponível para reservar no dia informado
-    const verifyIfBookingExists = await pool.query(
-      "SELECT id FROM airbnb.bookings WHERE property_id = $1 AND  status = 'confirmed' AND check_in < $3 AND check_out > $2",
-      [property_id, checkIn, checkOut],
-    );
-    if (verifyIfBookingExists.rows.length > 0) {
-      return NextResponse.json(
-        { error: "Já existe uma reserva para esta data" },
-        { status: 409 },
-      );
-    }
-
     // verifica o preço por noite da propriedade no banco de dados
     const pricePerNight = Number(verifyProperty.rows[0].price_per_night);
     // converte a data para dias
+    const checkInDate = new Date(check_in)
+    const checkOutDate = new Date(check_out)
     const nights =
-      (checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24);
+      (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24);
     let total_price = 0;
     // calcula o total do preço com taxa do cartao e do pix, se não for pix ou card retorna erro
     if (paymentMethod === "pix") {
-      total_price = pricePerNight * nights;
+      total_price = Math.round(pricePerNight * nights);
     } else if (paymentMethod === "card") {
       total_price = Math.round(pricePerNight * nights * 1.108);
     } else {
@@ -141,15 +139,16 @@ export async function POST(request: Request) {
     if (!Number.isFinite(total_price) || total_price < 0) {
       return NextResponse.json({ error: "Preço inválido" }, { status: 400 });
     }
-    // verifica se o número de hóspedes é um número inteiro entre 1 e 4
-    if (
-      !Number.isInteger(guestsNumber) ||
-      guestsNumber < 1 ||
-      guestsNumber > verifyProperty.rows[0].max_guests
-    ) {
+
+    // verifica se a propriedade está disponível para reservar no dia informado
+    const verifyIfBookingExists = await pool.query(
+      "SELECT id FROM airbnb.bookings WHERE property_id = $1 AND  status = 'confirmed' AND check_in < $3 AND check_out > $2",
+      [property_id, check_in, check_out],
+    );
+    if (verifyIfBookingExists.rows.length > 0) {
       return NextResponse.json(
-        { error: "Número de hóspedes inválido" },
-        { status: 400 },
+        { error: "Já existe uma reserva para esta data" },
+        { status: 409 },
       );
     }
     //  Insert do booking
