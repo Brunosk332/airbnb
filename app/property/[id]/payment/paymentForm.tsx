@@ -8,7 +8,7 @@ import DatePickerPage from "../../../components/datepicker/datepicker";
 import Image from "next/image";
 import Link from "next/link";
 import { useBookingDates } from "../../../context/bookingContext";
-import { todayInBrasilia } from "@/lib/dates";
+import { TodayInBrasilia } from "@/lib/dates";
 //interfaces
 interface PaymentFormProps {
   property: {
@@ -220,7 +220,7 @@ export default function PaymentForm({
                 onChange={(date: Date | null) => setBirthday(date)}
                 dateFormat="dd/MM/yyyy"
                 placeholderText="Data de nascimento"
-                maxDate={todayInBrasilia()}
+                maxDate={TodayInBrasilia()}
                 showMonthDropdown
                 showYearDropdown
                 dropdownMode="select"

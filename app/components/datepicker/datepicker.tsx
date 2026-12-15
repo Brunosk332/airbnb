@@ -3,7 +3,7 @@ import { useState, useEffect, forwardRef } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import { useBookingDates } from "../../context/bookingContext";
-import { addDays, tomorrowInBrasilia, formatDate } from "@/lib/dates";
+import { addDays, TomorrowInBrasilia, formatDate } from "@/lib/dates";
 import { ptBR } from "date-fns/locale";
 
 // typess
@@ -80,7 +80,7 @@ export default function DatePickerPage({ propertyId }: DatePickerProps) {
           handleCheckIn(date);
         }}
         excludeDateIntervals={excludedIntervals}
-        minDate={new Date(tomorrowInBrasilia())}
+        minDate={new Date(TomorrowInBrasilia())}
         dateFormat="dd/MM/yyyy"
         customInput={<DateCell label="CHECK-IN" value={formatDate(checkIn)} />}
       />
@@ -92,7 +92,7 @@ export default function DatePickerPage({ propertyId }: DatePickerProps) {
         excludeDateIntervals={excludedIntervals}
         dateFormat="dd/MM/yyyy"
         locale={ptBR}
-        minDate={checkIn ? addDays(checkIn, 1) : tomorrowInBrasilia()}
+        minDate={checkIn ? addDays(checkIn, 1) : TomorrowInBrasilia()}
         customInput={
           <DateCell label="CHECK-OUT" value={formatDate(checkOut)} />
         }
