@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
-import { useAuth } from "../../context/AuthContext";
-import { resizeImage } from "@/lib/resizeImages";
+import { newProperty} from "@/lib/apiProperties";
+import { resizeImage } from "@/lib/resizeImagesClient";
 import BecomeHost from "../../components/becomeHost/becomeHost";
 import SuccessMenu from "./successMenu";
 import { checkHost } from "@/lib/apiHost";
@@ -24,7 +24,6 @@ export default function PropertyBody({tab}: Props) {
   const [hasParking, setHasParking] = useState("false");
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
-  const { newProperty } = useAuth();
   const [status, setStatus] = useState<
     "loading" | "host" | "error" | "notHost"
   >("loading");
