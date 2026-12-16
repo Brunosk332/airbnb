@@ -83,7 +83,7 @@ export async function POST(request: Request) {
     );
     return NextResponse.json(insert.rows[0], { status: 201 });
   } catch (error) {
-    // 23505 = violação de UNIQUE no PostgreSQL
+    // violação de UNIQUE no postgre, impede 2 pessoas com os mesmos dados
     if ((error as { code?: string }).code === "23505") {
       return NextResponse.json(
         { error: "E-mail já cadastrado" },
