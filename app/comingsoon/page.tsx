@@ -1,5 +1,5 @@
 import Image from "next/image";
-
+// página de placeholder para páginas que ainda não existem
 export default function ComingSoon() {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen px-4 text-center">
