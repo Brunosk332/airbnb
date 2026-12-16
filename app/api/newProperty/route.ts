@@ -1,7 +1,7 @@
 import pool from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { uploadToCloudinary } from "@/lib/cloudinary";
-import { resizeSharpImage } from "@/lib/resizeImages";
+import { resizeSharpImage } from "@/lib/resizeImagesServer";
 import { getSessionUserData } from "@/lib/auth";
 import sharp from "sharp";
 
