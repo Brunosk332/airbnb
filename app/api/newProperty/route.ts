@@ -1,156 +1,177 @@
 import pool from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { uploadToCloudinary } from "@/lib/cloudinary";
+import { resizeSharpImage } from "@/lib/resizeImages";
+import { getSessionUserData } from "@/lib/auth";
+import sharp from "sharp";
+
+type RequiredImage = "cover" | "bedroom" | "bathroom" | "exterior";
+type OptionalImage = "kitchen" | "livingRoom";
+
+type ValidImages = Record<RequiredImage, File> &
+  Partial<Record<OptionalImage, File>>;
+
 export async function POST(request: NextRequest) {
-  const cookieStore = await cookies();
-  const sessionToken = cookieStore.get("sessionToken")?.value;
-  // Form Data //
-  const formData = await request.formData();
-  const type = formData.get("propertyType") as string;
-  const location = formData.get("location") as string;
-  const pricePerNight = Number(formData.get("pricePerNight"));
-  const maxGuests = Number(formData.get("maxGuests"));
-  const bedrooms = Number(formData.get("bedrooms"));
-  const bathrooms = Number(formData.get("bathrooms"));
-  const allowsPets = formData.get("allowsPets") === "true";
-  const hasWifi = formData.get("hasWifi") === "true";
-  const hasParking = formData.get("hasParking") === "true";
-  const description = formData.get("description") as string;
-  // Images //
-  const coverImage = formData.get("CoverImage") as File | null;
-  const bedroomImage = formData.get("BedroomImage") as File | null;
-  const bathroomImage = formData.get("BathroomImage") as File | null;
-  const kitchenImage = formData.get("KitchenImage") as File | null;
-  const livingRoomImage = formData.get("LivingRoomImage") as File | null;
-  const exteriorImage = formData.get("ExteriorImage") as File | null;
-
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  // BOTAR OS STATUS CODES
-  if (!sessionToken) {
-    return NextResponse.json(
-      { error: "Nenhum usuário autenticado" },
-      { status: 401 },
-    );
-  }
-  console.log({
-    type,
-    location,
-    pricePerNight,
-    maxGuests,
-    bedrooms,
-    bathrooms,
-    description,
-    coverImage,
-    bedroomImage,
-    bathroomImage,
-    exteriorImage,
-  });
-  if (
-    !type?.trim() ||
-    !location?.trim() ||
-    !pricePerNight ||
-    pricePerNight <= 0 ||
-    !maxGuests ||
-    maxGuests <= 0 ||
-    !bedrooms ||
-    bedrooms <= 0 ||
-    !bathrooms ||
-    bathrooms <= 0 ||
-    !description?.trim() ||
-    !coverImage ||
-    !bedroomImage ||
-    !bathroomImage ||
-    !exteriorImage
-  ) {
-    return NextResponse.json(
-      {
-        error: "Preencha todos os campos obrigatórios",
-      },
-      { status: 400 },
-    );
-  }
-
   try {
-    console.log("teste123012738917289317892");
-    const verifyUser = await pool.query(
-      `SELECT * FROM airbnb.sessions WHERE session_token = $1`,
-      [sessionToken],
-    );
-    if (verifyUser.rows.length === 0) {
+    // busca a sessão do usuário e seus dados
+    const userData = await getSessionUserData();
+    // verifica se a sessão é válida
+    if (!userData) {
       return NextResponse.json(
-        { error: "Usuário não encontrado" },
+        { error: "Você precisa estar logado em uma conta" },
         { status: 401 },
       );
     }
-    console.log("teste2");
-    const verifyUserHost = await pool.query(
-      `SELECT is_host FROM airbnb.users WHERE id = $1`,
-      [verifyUser.rows[0].user_id],
-    );
-    if (verifyUserHost.rows[0].is_host === false) {
+    // verifica se o usuário é host
+    if (!userData.is_host) {
       return NextResponse.json(
-        { error: "Usuário não é anfitrião" },
-        { status: 401 },
+        { error: "Você deve ser um host para publicar propriedades" },
+        { status: 403 },
       );
     }
-    // Upload para o  cloudinary //
-    async function uploadImages(images: Record<string, File | null>) {
-      const uploaded: Record<string, string> = {};
-      for (const [category, file] of Object.entries(images)) {
-        if (!file) continue;
+    // Form Data, recebe tudo que o usuário enviou //
+    const formData = await request.formData();
+    const type = formData.get("propertyType") as string;
+    const location = formData.get("location") as string;
+    const pricePerNight = Number(formData.get("pricePerNight"));
+    const maxGuests = Number(formData.get("maxGuests"));
+    const bedrooms = Number(formData.get("bedrooms"));
+    const bathrooms = Number(formData.get("bathrooms"));
+    const allowsPets = formData.get("allowsPets") === "true";
+    const hasWifi = formData.get("hasWifi") === "true";
+    const hasParking = formData.get("hasParking") === "true";
+    const description = formData.get("description") as string;
+    // Imagens //
+    const coverImage = formData.get("CoverImage") as File | null;
+    const bedroomImage = formData.get("BedroomImage") as File | null;
+    const bathroomImage = formData.get("BathroomImage") as File | null;
+    const kitchenImage = formData.get("KitchenImage") as File | null;
+    const livingRoomImage = formData.get("LivingRoomImage") as File | null;
+    const exteriorImage = formData.get("ExteriorImage") as File | null;
+    // const para definir as imagens que não são obrigatórias
+    const OPTIONAL = new Set<string>(["kitchen", "livingRoom"]);
+    if (
+      !type?.trim() ||
+      !location?.trim() ||
+      !pricePerNight ||
+      pricePerNight <= 0 ||
+      !Number.isInteger(maxGuests) ||
+      maxGuests <= 0 ||
+      !Number.isInteger(bedrooms) ||
+      bedrooms <= 0 ||
+      !Number.isInteger(bathrooms) ||
+      bathrooms <= 0 ||
+      !description?.trim() ||
+      !coverImage ||
+      !bedroomImage ||
+      !bathroomImage ||
+      !exteriorImage
+    ) {
+      return NextResponse.json(
+        {
+          error: "Preencha todos os campos obrigatórios",
+        },
+        { status: 400 },
+      );
+    }
+    // valida se as imagens são File e não são null
+    function validateImages(
+      images: Record<RequiredImage | OptionalImage, unknown>,
+    ): ValidImages | null {
+      const validImages: Record<string, File> = {};
 
-        const url = await uploadToCloudinary(file);
-        uploaded[category] = url;
+      for (const [category, file] of Object.entries(images)) {
+        // só as opcionais podem ser null
+        if (file === null && OPTIONAL.has(category)) continue;
+        // se uma imagem for não for file retorna null
+        if (!(file instanceof File) || !file.type.startsWith("image/")) {
+          return null;
+        }
+
+        validImages[category] = file;
       }
-      return uploaded;
+
+      return validImages as ValidImages;
     }
-    // Url das imagens do cloudinary //
-    const imageUrl = await uploadImages({
+    // chama a função de validar imagens
+    const images = validateImages({
       cover: coverImage,
       bedroom: bedroomImage,
       bathroom: bathroomImage,
       kitchen: kitchenImage,
-      living_room: livingRoomImage,
+      livingRoom: livingRoomImage,
       exterior: exteriorImage,
     });
-
-    console.log("teste3");
-    // insert da propriedade no banco de dados
-    const newProperty = await pool.query(
-      `INSERT INTO airbnb.properties (host_id,type, location, price_per_night, max_guests, bedrooms, bathrooms, allows_pets, has_wifi, has_parking, description)
-    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
-    RETURNING *`,
-      [
-        verifyUser.rows[0].user_id,
-        type,
-        location,
-        pricePerNight,
-        maxGuests,
-        bedrooms,
-        bathrooms,
-        allowsPets,
-        hasWifi,
-        hasParking,
-        description,
-      ],
-    );
-    // id da propriedade 
-    const propertyId = newProperty.rows[0].id;
-    // insert opara imagens 
-    for (const [category, url] of Object.entries(imageUrl)) {
-      await pool.query(
-        `INSERT into airbnb.images (property_id, url, category) VALUES ($1, $2, $3)`,
-        [propertyId, url, category],
+    // verifica se a funcão retornou algo
+    if (!images) {
+      return NextResponse.json(
+        { error: "Você deve enviar todas as imagens obrigatórias" },
+        { status: 400 },
       );
     }
-    return NextResponse.json(newProperty.rows[0]);
+    // confere se cada arquivo é mesmo uma imagem com o sharp
+    for (const file of Object.values(images)) {
+      try {
+        await sharp(Buffer.from(await file.arrayBuffer())).metadata();
+      } catch {
+        return NextResponse.json({ error: "Imagem inválida" }, { status: 400 });
+      }
+    }
+    // redesenha as imagens com sharp  e depois faz upload para o cloudinary
+    async function uploadImages(images: Record<string, File | null>) {
+      const uploaded: Record<string, string> = {};
+      for (const [category, file] of Object.entries(images)) {
+        if (!file) continue;
+        const resized = await resizeSharpImage(file);
+        uploaded[category] = await uploadToCloudinary(resized);
+      }
+      return uploaded;
+    }
+    // Url das imagens do cloudinary //
+    const imageUrl = await uploadImages(images);
+    // cria uma conexão do banco com o cliente
+    const client = await pool.connect();
+    try {
+      // começa uma mudança "temporária", onde tudo é apagado caso ocorra um erro
+      await client.query("BEGIN");
+      // insere a propriedade no banco de dados
+      const newProperty = await client.query(
+        `INSERT INTO airbnb.properties (host_id,type, location, price_per_night, max_guests, bedrooms, bathrooms, allows_pets, has_wifi, has_parking, description)
+    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+        [
+          userData.user_id,
+          type,
+          location,
+          pricePerNight,
+          maxGuests,
+          bedrooms,
+          bathrooms,
+          allowsPets,
+          hasWifi,
+          hasParking,
+          description,
+        ],
+      );
+      // id da propriedade
+      const propertyId = newProperty.rows[0].id;
+      // insere as imagens no banco de dados
+      for (const [category, url] of Object.entries(imageUrl)) {
+        await client.query(
+          `INSERT into airbnb.images (property_id, url, category) VALUES ($1, $2, $3)`,
+          [propertyId, url, category],
+        );
+      }
+      // se tudo der certo, confirma as mudanças
+      await client.query("COMMIT");
+    } catch (error) {
+      // caso de erro volte para como era antes, apaga a mudança temporária
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      // solta a conexão com o cliente
+      client.release();
+    }
+    return NextResponse.json({ success: true }, { status: 201 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
