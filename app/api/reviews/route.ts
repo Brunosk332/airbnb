@@ -11,7 +11,15 @@ export async function POST(request: Request) {
     );
   }
   // pega os dados do corpo da requisição
-  const { review, propertyId, stars } = await request.json();
+  const body = await request.json().catch(() => null);
+  const { review, propertyId, stars } = body ?? {};
+  // verifica se o id da propriedade é válido
+  if (!Number.isInteger(Number(propertyId)) || !stars) {
+    return NextResponse.json(
+      { error: "id de propriedade inválido" },
+      { status: 400 },
+    );
+  }
   // verifica se todos os campos estão preenchidos
   if (!propertyId || !stars) {
     return NextResponse.json(
@@ -56,7 +64,7 @@ export async function POST(request: Request) {
     // verifica se o usuário ja reservou a propriedade alguma vez
 
     const booking = await pool.query(
-      `SELECT id FROM airbnb.bookings WHERE property_id = $1 AND guest_id = $2 AND check_in <= CURRENT_DATE`,
+      `SELECT id FROM airbnb.bookings WHERE property_id = $1 AND guest_id = $2 AND check_out <= CURRENT_DATE`,
       [propertyId, user.user_id],
     );
     if (booking.rows.length === 0) {
@@ -87,6 +95,13 @@ export async function POST(request: Request) {
 
     return NextResponse.json(newReview.rows[0], { status: 201 });
   } catch (error) {
+    // violação de UNIQUE no postgre, impede que 2 avaliações sejam criadas pelo mesmo usuário
+    if ((error as { code?: string }).code === "23505") {
+      return NextResponse.json(
+        { error: "Você já comentou esta propriedade" },
+        { status: 409 },
+      );
+    }
     console.error(error);
     return NextResponse.json(
       { error: "Ocorreu um erro ao avaliar a propriedade" },
@@ -94,4 +109,4 @@ export async function POST(request: Request) {
     );
   }
 }
-////  apagar a tabela do db, booking id
+
