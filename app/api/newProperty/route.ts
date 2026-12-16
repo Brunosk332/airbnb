@@ -6,7 +6,7 @@ import { getSessionUserData } from "@/lib/auth";
 import sharp from "sharp";
 
 type RequiredImage = "cover" | "bedroom" | "bathroom" | "exterior";
-type OptionalImage = "kitchen" | "livingRoom";
+type OptionalImage = "kitchen" | "living_room";
 
 type ValidImages = Record<RequiredImage, File> &
   Partial<Record<OptionalImage, File>>;
@@ -99,7 +99,7 @@ export async function POST(request: NextRequest) {
       bedroom: bedroomImage,
       bathroom: bathroomImage,
       kitchen: kitchenImage,
-      livingRoom: livingRoomImage,
+      living_room: livingRoomImage,
       exterior: exteriorImage,
     });
     // verifica se a funcão retornou algo
