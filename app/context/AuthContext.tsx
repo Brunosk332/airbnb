@@ -19,75 +19,81 @@ type AuthResult = {
 };
 
 interface AuthContextType {
-  // Usuário logado ou null se não houver sessão. 
+  // Usuário logado ou null se não houver sessão.
   user: User | null;
-  loading: boolean;
+  loadingFetch: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
-  register: (name: string, email: string, password: string) => Promise<AuthResult>;
+  register: (
+    name: string,
+    email: string,
+    password: string,
+  ) => Promise<AuthResult>;
   logout: () => Promise<AuthResult>;
-  newProperty: (formData: FormData) => Promise<AuthResult>;
 }
-
+// cria um Context
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
+// const com erro fixo
 const NETWORK_ERROR = "Erro de conexão. Tente novamente.";
 
 // Converte o formato da API 'is_host' para o formato do front 'isHost'.
 function toUser(data: { name: string; email: string; is_host: boolean }): User {
   return { name: data.name, email: data.email, isHost: data.is_host };
 }
-
-// Pagina de autenticação.
-// Guarda o usuário logado, cuida do login, cadastro, logout e criação de propriedade.
-// Refatoração para o futuro: mover a criação de propriedades para uma lib
+// função principal
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loadingFetch, setLoadingFetch] = useState(true);
 
   // Ao carregar o site, verifica se já existe sessão ativa
   useEffect(() => {
     async function fetchUser() {
       try {
+        // chama a API para verificar o usuário logado
         const res = await fetch("/api/me");
+        // seta o user com oque a api retornou
         setUser(res.ok ? toUser(await res.json()) : null);
       } catch {
         setUser(null);
       } finally {
-        setLoading(false);
+        setLoadingFetch(false);
       }
     }
     fetchUser();
   }, []);
-
-  // Cria uma nova propriedade, e envia o formulário com as imagens.
-  async function newProperty(formData: FormData): Promise<AuthResult> {
-    try {
-      const res = await fetch("/api/newProperty", {
-        method: "POST",
-        body: formData,
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        return { success: false, message: data.error ?? "Erro ao criar propriedade" };
-      }
-      return { success: true };
-    } catch {
-      return { success: false, message: NETWORK_ERROR };
-    }
-  }
-
   // Cadastra um novo usuário e já o deixa logado.
-  async function register(name: string, email: string, password: string): Promise<AuthResult> {
+  async function register(
+    name: string,
+    email: string,
+    password: string,
+  ): Promise<AuthResult> {
     try {
+      // chama a API de cadastro, enviando nome, email e password
       const res = await fetch("/api/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, email, password }),
       });
+      // json que a api retornou
       const data = await res.json().catch(() => ({}));
+      // verifica se o cadastro foi concluído com sucesso
       if (!res.ok) {
         return { success: false, message: data.error ?? "Erro ao cadastrar" };
       }
+      // chama a API de logar o usuáario enviando o email e password
+      const logIn = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      // verifica se o login ocorreu com sucesso
+      if (!logIn.ok) {
+        return {
+          success: false,
+          message:
+            "Sua conta foi criada, mas houve um erro ao entrar na conta, volte e entre manualmente",
+        };
+      }
+      // define o usuário com o usuário recém criado
       setUser(toUser(data));
       return { success: true };
     } catch {
@@ -98,18 +104,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Entra na conta do usuário.
   async function login(email: string, password: string): Promise<AuthResult> {
     try {
+      // chama a API de login
       const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      if (res.status === 400 || res.status === 401) {
-        return { success: false, message: "E-mail ou senha incorretos" };
-      }
+      const data = await res.json().catch(() => ({}));
+      // verifica se tudo ocorreu com sucesso
       if (!res.ok) {
-        return { success: false, message: "Erro no servidor. Tente novamente." };
+        return {
+          success: false,
+          message: data.error ?? "Erro ao fazer login. Tente novamente.",
+        };
       }
-      setUser(toUser(await res.json()));
+      // seta o user com oque a api devolveu
+      setUser(toUser(data));
       return { success: true };
     } catch {
       return { success: false, message: NETWORK_ERROR };
@@ -119,10 +129,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // Encerra a sessão e limpa o usuário, menu atualiza sem recarregar a página
   async function logout(): Promise<AuthResult> {
     try {
+      // chama a API de logout
       const res = await fetch("/api/logout", { method: "POST" });
+      // verifica se tudo ocorreu com sucesso
       if (!res.ok) {
         return { success: false, message: "Não foi possível sair." };
       }
+      // seta o user com null
       setUser(null);
       return { success: true };
     } catch {
@@ -131,9 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider
-      value={{ user, loading, login, register, logout, newProperty }}
-    >
+    <AuthContext.Provider value={{ user, loadingFetch, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
