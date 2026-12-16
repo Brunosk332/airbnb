@@ -5,7 +5,18 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  // recebe o id da propriedade
   const { id } = await params;
+
+  // verifica se o id da propriedade é número
+  const propertyId = Number(id);
+  if (!Number.isInteger(propertyId) || propertyId < 1) {
+    return NextResponse.json(
+      { error: "id de propriedade inválido" },
+      { status: 400 },
+    );
+  }
+
   try {
     // seleciona a propriedade
     const propertyResult = await pool.query(
@@ -21,15 +32,16 @@ export async function GET(
     }
     // pega as imagens da propriedade
     const imagesResult = await pool.query(
-      "SELECT url, category FROM airbnb.images WHERE property_id = $1",
+      "SELECT url, category FROM airbnb.images WHERE property_id = $1 ORDER BY CASE category WHEN 'cover' THEN 0 ELSE 1 END",
       [id],
     );
     // devolve os dados da propriedade
     const property = {
       ...propertyResult.rows[0],
-      images: imagesResult.rows.map((row) => row.url),
+      images: imagesResult.rows.map((row) => row.url ),
     };
 
+    // retorna os dados da propriedade
     return NextResponse.json(property);
   } catch (error) {
     console.error(error);
