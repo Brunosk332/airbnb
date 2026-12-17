@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useAuth } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
@@ -7,6 +7,7 @@ import Bookings from "./bookings";
 import PropertyBody from "./newProperty/propertyBody";
 import Reviews from "./reviewsTab";
 import MyProperties from "./properties";
+import { getNextTab, setNextTab } from "./nextTab";
 // types
 export type Tab =
   | "aboutMe"
@@ -19,7 +20,8 @@ export type Tab =
 
 // page
 export default function ProfileTabs() {
-  const [activeTab, setActiveTab] = useState<Tab>("aboutMe");
+  // useState que define as abas, a aba que abrirá automaticamente será a que está em getNextTab, e se não tiver nada nela, abre a aba do perfil
+  const [activeTab, setActiveTab] = useState<Tab>(() => getNextTab() ?? "aboutMe");
   const { user } = useAuth();
   // inicial do nome do usuário
   const initial = user?.name?.charAt(0).toUpperCase() ?? "?";
@@ -33,7 +35,9 @@ export default function ProfileTabs() {
     { id: "newProperty", label: "Nova propriedade", icon: "➕" },
     { id: "reviews", label: "Avaliações", icon: "⭐" },
   ];
-
+  useEffect(() => {
+    setNextTab(null);
+  }, []);
   // seção de navegação
   return (
     <div className="grid grid-cols-1 md:grid-cols-[280px_1fr] max-w-6xl w-full mx-auto px-4 py-10 gap-8">

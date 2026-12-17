@@ -20,17 +20,21 @@ export default async function ConfirmPayment({
     guests: number;
   }>;
 }) {
+  // pega o id da propriedade por parâmetro
   const { id } = await params;
+  // pega os dados que foram passados por parâmetro
   const {
     checkIn: checkInParam,
     checkOut: checkOutParam,
     guests: guestsParam,
   } = await searchParams;
-
+  // se os dados não estiverem preenchidos 
   if (!checkInParam || !checkOutParam) {
     return <div className="p-8">Datas de reserva não encontradas</div>;
   }
+  // define guests como 1 caso não preenchido
   const guests = Number(guestsParam) || 1;
+  // verifica se recebeu o id da propriedade
   const property = await getProperty(id);
   if (!property) {
     return <div className="p-8">Propriedade não encontrada</div>;

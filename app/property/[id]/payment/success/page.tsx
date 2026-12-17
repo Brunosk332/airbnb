@@ -2,16 +2,25 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import Image from "next/image";
+import { setNextTab } from "@/app/profile/nextTab";
+type Params = {
+  property: {
+    type: string;
+    location: string;
+    images: string[];
+  };
+  checkIn: Date;
+  checkOut: Date;
+  guests: number;
+};
 
-export default function SuccessPage() {
-  const searchParams = useSearchParams();
-
-  const propertyName = searchParams.get("propertyName");
-  const propertyLocation = searchParams.get("location");
-  const propertyImage = searchParams.get("image");
-
+export default function SuccessPage({
+  property,
+  checkIn,
+  checkOut,
+  guests,
+}: Params) {
   return (
     <main className="min-h-screen bg-white px-6 py-8">
       <div className="mx-auto max-w-5xl">
@@ -71,7 +80,8 @@ export default function SuccessPage() {
 
             <div className="mt-8 space-y-3">
               <Link
-                href="/profile/reservations"
+                href="/profile"
+                onClick={() => setNextTab("bookings")}
                 className="block w-full rounded-lg bg-[#FF385C] px-6 py-3 text-center font-medium text-white transition hover:bg-[#e31c5f]"
               >
                 Ver minhas reservas
@@ -88,27 +98,58 @@ export default function SuccessPage() {
 
           <section className="h-fit rounded-xl border p-6">
             <h2 className="mb-4 text-lg font-semibold">
-              Sua propriedade
+              Propriedade reservada:
             </h2>
 
-            {propertyImage && (
+            {property.images[0] && (
               <Image
-                src={propertyImage}
-                alt={propertyName || "Imagem da propriedade"}
+                src={property.images[0]}
+                alt={property.type || "Imagem da propriedade"}
+                width={600}
+                height={400}
                 className="mb-4 h-56 w-full rounded-lg object-cover"
               />
             )}
 
             <div className="border-t pt-4">
               <h3 className="text-xl font-semibold text-neutral-900">
-                {propertyName || "Propriedade reservada"}
+                {property.type || "Propriedade reservada"}
               </h3>
 
-              {propertyLocation && (
+              {property.location && (
                 <p className="mt-2 text-sm text-neutral-600">
-                  {propertyLocation}
+                  {property.location}
                 </p>
               )}
+
+              <div className="mt-5 space-y-4 border-t pt-4">
+                <div>
+                  <p className="text-sm text-neutral-500">
+                    Check-in
+                  </p>
+                  <p className="font-medium text-neutral-900">
+                    {checkIn.toLocaleDateString("pt-BR")}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-neutral-500">
+                    Check-out
+                  </p>
+                  <p className="font-medium text-neutral-900">
+                    {checkOut.toLocaleDateString("pt-BR")}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="text-sm text-neutral-500">
+                    Hóspedes
+                  </p>
+                  <p className="font-medium text-neutral-900">
+                    {guests} {guests === 1 ? "hóspede" : "hóspedes"}
+                  </p>
+                </div>
+              </div>
 
               <div className="mt-5 border-t pt-4">
                 <p className="text-sm text-neutral-500">
