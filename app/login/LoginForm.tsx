@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "../context/AuthContext";
+import LoadingScreen from "../components/loadingScreen/loadingScreen";
 
 // Formulário da página de login
 export default function LoginForm() {
@@ -12,7 +13,7 @@ export default function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
-  const { login, register } = useAuth();
+  const { user, login, register, loadingFetch } = useAuth();
   const router = useRouter();
   const [logonForm, setLoginForm] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -63,7 +64,16 @@ export default function LoginForm() {
       setLoading(false);
     }
   }
-
+  // useEffect que roda para redirecionar o usuario ao perfil caso ele já esteja logado
+  useEffect(() => {
+    if (!loadingFetch && user) {
+      router.replace("/profile");
+    }
+  }, [loadingFetch, user, router]);
+  // enquanto estiver verificando se o usuário está logado mostra um loading na tela
+  if (loadingFetch || user) {
+    return <LoadingScreen />;
+  }
   return (
     <div>
       <div className="relative w-full h-screen bg-white">
