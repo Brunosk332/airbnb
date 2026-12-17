@@ -23,7 +23,7 @@ export async function getUserProperties() {
 // Cria uma nova propriedade, e envia o formulário com as imagens.
 export async function newProperty(formData: FormData) {
   try {
-    const res = await fetch("/api/newProperty", {
+    const res = await fetch(`${API_URL}/newProperty`, {
       method: "POST",
       body: formData,
     });
@@ -35,6 +35,28 @@ export async function newProperty(formData: FormData) {
       };
     }
     return { success: true };
+  } catch {
+    return { success: false, message: "Erro de conexão" };
+  }
+}
+// função para buscar propriedades
+export async function getProperty(id: string) {
+  try {
+    // chama a API enviando o id da propriedade
+    const res = await fetch(`${API_URL}/properties/${id}`, {
+      method: "GET",
+    });
+    // verifica se a propriedade foi retornada pela api
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        message: data.error ?? "Erro ao buscar propriedade",
+      };
+    }
+    // devolve os dados da propriedade
+    const data = await res.json().catch(() => ({}));
+    return { success: true, data };
   } catch {
     return { success: false, message: "Erro de conexão" };
   }
