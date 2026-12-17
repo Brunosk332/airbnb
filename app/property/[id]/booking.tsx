@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import "react-datepicker/dist/react-datepicker.css";
 import DatePickerPage from "../../components/datepicker/datepicker";
 import { useBookingDates } from "../../context/bookingContext";
-
+// types
 interface BookingProps {
   property: { id: string; price: number; max_guests: number };
 }
@@ -13,16 +13,16 @@ interface Booking {
   check_out: string;
 }
 
-//revisar
+// caixa booking
 export default function Booking({ property }: BookingProps) {
-
+  // hooks
   const [guests, setGuests] = useState<number>(1);
   const [guestsMenu, setGuestsMenu] = useState(false);
   const { checkIn: contextIn, checkOut: contextOut} =  useBookingDates();
   const checkIn = contextIn;
   const checkOut = contextOut
   const router = useRouter();
-
+  // handler, verifica se os dados necessários foram preenchidos e redireciona para a página de pagamento
   function handleBooking() {
     if (!checkIn || !checkOut) return;
     const params = new URLSearchParams({
@@ -64,7 +64,7 @@ export default function Booking({ property }: BookingProps) {
               placeholder="Número de hóspedes"
               value={guests}
               min="1"
-              max="4"
+              max={property.max_guests}
               step="1"
               readOnly
               onChange={(e) => setGuests(Number(e.target.value))}

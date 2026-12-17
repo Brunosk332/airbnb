@@ -4,30 +4,28 @@ import Header from "../../components/header/header";
 import Booking from "./booking";
 import { BookingDatesProvider } from "../../context/bookingContext";
 import Reviews from "../reviews/page";
-async function getProperty(id: string) {
-  const res = await fetch(`http://localhost:3000/api/properties/${id}`, {
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  return res.json();
-}
+import { getProperty } from "@/lib/apiProperties";
+// page com parâmetro de id da propriedade
 export default async function PropertyDetails({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  // pega o id da propriedade e guarda em uma const
   const { id } = await params;
-  const property = await getProperty(id);
-  if (!property) {
+  // pega a propriedade
+  const res = await getProperty(id);
+  if (!res.success) {
     return <div className="p-8">Propriedade não encontrada</div>;
   }
-
+  const property = res.data
+// imagens da propriedade
   const gallery = property.images ?? [
+    property.imageUrl, 
+    property.imageUrl, 
     property.imageUrl,
     property.imageUrl,
-    property.imageUrl,
-    property.imageUrl,
-    property.imageUrl,
+    property.imageUrl, 
   ];
 
   return (
@@ -56,14 +54,14 @@ export default async function PropertyDetails({
         </div>
 
         <div className="grid grid-cols-3 gap-8 mt-8">
-          {/* Coluna esquerda */}
+          {/* Coluna esquerda embaixo das imagens */}
           <div className="col-span-2">
             <h2 className="text-xl font-semibold text-neutral-600">
               Espaço inteiro: {property.type.toLowerCase()} em{" "}
               {property.location}
             </h2>
             <p className="text-neutral-600 mt-1">
-              {property.guests ?? 2} hóspedes · {property.bedrooms ?? 1} quarto
+              {property. guests ?? 2} hóspedes · {property.bedrooms ?? 1} quarto
               {(property.bedrooms ?? 1) > 1 ? "s" : ""} · {property.beds ?? 1}{" "}
               camas · {property.bathrooms ?? 1} banheiro
             </p>
@@ -113,7 +111,7 @@ export default async function PropertyDetails({
             <Reviews />
           </div>
 
-          {/* Coluna direita - card de reserva */}
+          {/* Coluna direita - caixa de reserva */}
           <div>
             <div className="border rounded-xl shadow-lg p-6 sticky top-8">
               <p className="text-lg text-neutral-600">

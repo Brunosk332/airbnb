@@ -4,6 +4,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { setNextTab } from "@/app/profile/nextTab";
+// type para receber os dados
 type Params = {
   property: {
     type: string;
@@ -14,7 +15,7 @@ type Params = {
   checkOut: Date;
   guests: number;
 };
-
+// página da mensagem de sucesso ao reservar uma propriedade
 export default function SuccessPage({
   property,
   checkIn,
