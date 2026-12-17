@@ -21,11 +21,11 @@ export default function ReviewPage() {
       setLoading(true);
       const { status, data } = await getReviews(Number(propertyId));
       // permite o usuario comentar
-      if (status === 200) {
+      if (status === 201) {
         setReviewStatus("comment");
         setLoading(false);
         // permite o usuario editar seu comentario
-      } else if (status === 409) {
+      } else if (status === 200) {
         setExistingReview({
           stars: Number(data.review.rating),
           comment: data.review.comment,

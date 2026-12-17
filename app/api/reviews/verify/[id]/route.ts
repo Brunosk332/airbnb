@@ -35,14 +35,15 @@ export async function GET(
       `SELECT comment, rating FROM airbnb.reviews WHERE property_id = $1 AND user_id = $2`,
       [propertyId, user.user_id],
     );
+    // se ele ja comentou retorna status 200
     if (existingReview.rows.length > 0) {
       return NextResponse.json(
         { review: existingReview.rows[0] },
-        { status: 409 },
+        { status: 200 },
       );
-    } // ajustado existing review para retornaar tudo da tabelaa
-
-    return NextResponse.json({ status: 200 });
+    } 
+    // retorna a resposta
+    return NextResponse.json({ status: 201 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
