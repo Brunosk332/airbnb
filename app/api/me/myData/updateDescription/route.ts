@@ -1,0 +1,40 @@
+import { getSessionUser } from "@/lib/auth";
+import { NextResponse } from "next/server";
+import pool from "@/lib/db";
+export async function POST(request: Request) {
+  try {
+    // pega a sessão do usuário
+    const user = await getSessionUser();
+    // verifica se o usuário está logado
+    if (!user) {
+      return NextResponse.json(
+        { error: "Você precisa estar logado em uma conta" },
+        { status: 401 },
+      );
+    }
+    // recebe a descrição que o usuário enviou
+    const description = await request.json();
+    // verifica se a descrição é válida
+    if (typeof description !== "string" || !description?.trim()) {
+      return NextResponse.json(
+        { error: "Por favor preencha o campo" },
+        { status: 400 },
+      );
+    }
+    // remove os espaços antes e depois da descrição
+    const descriptionFormatted = description.trim();
+    // atualiza o banco de dados com a descrição nova
+    await pool.query(
+      `UPDATE airbnb.users SET description = $1  WHERE id = $2`,
+      [descriptionFormatted, user.user_id],
+    );
+    // retorna sucesso
+    return NextResponse.json(
+      { message: "Descrição atualizada com sucesso" },
+      { status: 200 },
+    );
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json({ error: "Erro interno" }, { status: 500 });
+  }
+}
