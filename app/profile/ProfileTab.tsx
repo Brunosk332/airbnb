@@ -1,13 +1,15 @@
 "use client";
 import { useState, useEffect } from "react";
 import Image from "next/image";
-import { useAuth } from "../context/AuthContext";
+import { useAuth, type User } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
 import Bookings from "./bookings";
 import PropertyBody from "./newProperty/propertyBody";
 import Reviews from "./reviewsTab";
 import MyProperties from "./properties";
 import { getNextTab, setNextTab } from "./nextTab";
+import AboutMe from "./aboutMe";
+
 // types
 export type Tab =
   | "aboutMe"
@@ -23,7 +25,7 @@ export default function ProfileTabs() {
   // useState que define as abas, a aba que abrirá automaticamente será a que está em getNextTab, e se não tiver nada nela, abre a aba do perfil
   const [activeTab, setActiveTab] = useState<Tab>(() => getNextTab() ?? "aboutMe");
   const { user } = useAuth();
-  // inicial do nome do usuário
+  //inicial do nome do usuário
   const initial = user?.name?.charAt(0).toUpperCase() ?? "?";
   // abas de navegação
   const tabs: { id: Tab; label: string; icon: string }[] = [
@@ -69,7 +71,7 @@ export default function ProfileTabs() {
       {/* Conteúdo */}
       <div>
         {activeTab === "aboutMe" && (
-          <AboutMeTab initial={initial} name={user?.name} />
+          <AboutMeTab initial={initial} user={user} />
         )}
         {activeTab === "bookings" && <BookingsTab />}
         {activeTab === "pastBookings" && <PastBookingsTab />}
@@ -84,43 +86,13 @@ export default function ProfileTabs() {
   );
 }
 // perfil do usuário
-function AboutMeTab({ initial, name }: { initial: string; name?: string }) {
+function AboutMeTab({ initial, user }: { initial: string; user: User | null }) {
+  if (!user){
+    return null;
+  }
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-semibold">Sobre mim</h2>
-        <button className="border rounded-full px-4 py-2 text-sm font-medium hover:bg-neutral-50">
-          Editar
-        </button>
-      </div>
-
-      <div className="grid md:grid-cols-[1fr_320px] gap-8">
-        <div className="border rounded-2xl p-8 flex flex-col items-center text-center">
-          <div className="w-24 h-24 rounded-full bg-green-100 flex items-center justify-center text-3xl font-bold text-green-800">
-            {initial}
-          </div>
-          <p className="text-xl font-bold mt-4">{name ?? "Visitante"}</p>
-          <p className="text-neutral-500">Hóspede</p>
-        </div>
-
-        <div>
-          <h3 className="text-xl font-bold mb-2">Preencha seu perfil</h3>
-          <p className="text-neutral-600 mb-4">
-            O perfil do Airbnb é uma parte importante do processo de reserva.
-            Complete o seu para ajudar outros anfitriões e hóspedes a conhecer
-            você melhor.
-          </p>
-          <button className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors">
-            Comece já
-          </button>
-        </div>
-      </div>
-
-      <hr className="my-8" />
-
-      <button className="flex items-center gap-2 text-neutral-700 hover:underline">
-        Mostrar avaliações que eu escrevi
-      </button>
+<AboutMe user={user} initial={initial}/>
     </div>
   );
 }

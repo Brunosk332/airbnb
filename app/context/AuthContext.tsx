@@ -8,7 +8,8 @@ import {
 } from "react";
 
 //types
-interface User {
+export interface User {
+  userId: number;
   name: string;
   email: string;
   isHost: boolean;
@@ -36,8 +37,8 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const NETWORK_ERROR = "Erro de conexão. Tente novamente.";
 
 // Converte o formato da API 'is_host' para o formato do front 'isHost'.
-function toUser(data: { name: string; email: string; is_host: boolean }): User {
-  return { name: data.name, email: data.email, isHost: data.is_host };
+function toUser(data: { id: number; name: string; email: string; is_host: boolean }): User {
+  return { userId: data.id, name: data.name, email: data.email, isHost: data.is_host };
 }
 // função principal
 export function AuthProvider({ children }: { children: ReactNode }) {
