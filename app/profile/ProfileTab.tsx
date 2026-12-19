@@ -88,7 +88,7 @@ export default function ProfileTabs() {
 // perfil do usuário
 function AboutMeTab({ initial, user }: { initial: string; user: User | null }) {
   if (!user){
-    return null;
+    return <div>Usuário não encontrado.</div>;
   }
   return (
     <div>
