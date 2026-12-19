@@ -1,7 +1,8 @@
 import sharp from "sharp";
 const MAX_WIDTH = 1280; // 4:3 -> 1280x960
 const RATIO = 4 / 3;
-// Função para redimensionar imagens com SHARP
+const AVATAR_SIZE = 300; 
+// Função para redimensionar imagens das propriedades na API
 export async function resizeSharpImage(file: File): Promise<File> {
     const input = Buffer.from(await file.arrayBuffer());
     const image = sharp(input, { failOn: "none" }).rotate();
@@ -32,4 +33,20 @@ export async function resizeSharpImage(file: File): Promise<File> {
   
     const name = file.name.replace(/\.[^.]+$/, "") + ".jpg";
     return new File([new Uint8Array(out)], name, { type: "image/jpeg" });
+  }
+// função para reduzir o tamanho das imagens do perfil na API
+  export async function resizeSharpAvatar(file: File): Promise<File> {
+    const input = Buffer.from(await file.arrayBuffer());
+  
+    const out = await sharp(input, { failOn: "none" })
+      .rotate() // corrige a orientação pelo EXIF (fotos de celular)
+      .resize(AVATAR_SIZE, AVATAR_SIZE, {
+        fit: "cover",       // preenche o quadrado cortando o excesso
+        position: "centre", // corte pelo centro
+      })
+      .webp({ quality: 85 })
+      .toBuffer();
+  
+    const name = file.name.replace(/\.[^.]+$/, "") + ".webp";
+    return new File([new Uint8Array(out)], name, { type: "image/webp" });
   }
