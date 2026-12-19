@@ -20,11 +20,13 @@ export async function verifyProfileData() {
 // função para atualizar a foto de perfil do usuário
 export async function updateProfilePicture(file: File) {
   try {
+    // cria um objeto formData para enviar o arquivo 
+    const formData = new FormData();
+    formData.append("file", file);
     // envia a foto para a API
     const res = await fetch(`${API_URL}/updateProfilePicture`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ file }),
+      body: formData,
     });
     // verifica se a API retornou sucesso
     if (!res.ok) {

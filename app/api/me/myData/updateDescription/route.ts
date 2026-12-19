@@ -12,10 +12,12 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
-    // recebe a descrição que o usuário enviou
-    const description = await request.json();
+    // recebe a descrição que o usuário enviou e guarda numa const description
+    const body = await request.json().catch(() => null);
+    const description = body?.description
+
     // verifica se a descrição é válida
-    if (typeof description !== "string" || !description?.trim()) {
+    if (typeof description !== "string" || description?.trim() === "") {
       return NextResponse.json(
         { error: "Por favor preencha o campo" },
         { status: 400 },

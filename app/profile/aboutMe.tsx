@@ -1,7 +1,6 @@
 import {
   updateProfileDescription,
   updateProfilePicture,
-  verifyProfileData,
 } from "@/lib/apiProfile";
 import type { User } from "../context/AuthContext";
 import { useEffect, useState, useRef } from "react";

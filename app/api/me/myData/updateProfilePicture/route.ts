@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
+    
     // pega a sessão do usuário
     const user = await getSessionUser();
     // verifica se a sessão é válida
@@ -43,7 +44,7 @@ export async function POST(request: Request) {
       user.user_id,
     ]);
     // retorna sucesso
-    return { status: 200 };
+    return NextResponse.json({ status: 200 });
   } catch (error) {
     console.error(error);
     return NextResponse.json({ error: "Erro interno" }, { status: 500 });
