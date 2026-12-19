@@ -37,7 +37,7 @@ export async function getSessionUserData() {
     .digest("hex");
   // verifica se o token existe no banco de dados e retorna os dados do usuário e da sessào
   const result = await pool.query(
-    "SELECT s.id, s.user_id, s.session_token, s.expires_at, u.id, u.name, u.email, u.is_host FROM airbnb.sessions s JOIN airbnb.users u ON u.id = s.user_id WHERE session_token = $1 AND expires_at > NOW()",
+    "SELECT s.id, s.user_id, s.session_token, s.expires_at, u.id, u.name, u.email, u.is_host, u.description, u.avatar_url FROM airbnb.sessions s JOIN airbnb.users u ON u.id = s.user_id WHERE session_token = $1 AND expires_at > NOW()",
     [tokenHash],
   );
   return result.rows[0] ?? null;
