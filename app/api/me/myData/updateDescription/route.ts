@@ -25,6 +25,13 @@ export async function POST(request: Request) {
     }
     // remove os espaços antes e depois da descrição
     const descriptionFormatted = description.trim();
+    // verifica se a descrição tem menos de 1000 caracteres
+    if (descriptionFormatted.length > 1000) {
+      return NextResponse.json(
+        { error: "a descrição deve ter um máximo de 1000 caracteres" },
+        { status: 401 },
+      );
+    }
     // atualiza o banco de dados com a descrição nova, somente se ela for diferente da descrição já existente
     const result = await pool.query(
       `UPDATE airbnb.users SET description = $1  WHERE id = $2 AND description IS DISTINCT FROM $1`,
