@@ -15,6 +15,9 @@ export interface User {
   isHost: boolean;
   description: string;
   avatarUrl: string;
+  descriptionUpdatedAt: string | null;
+  avatarUpdatedAt: string | null;
+  resetTime: string;
 }
 type AuthResult = {
   success: boolean;
@@ -39,9 +42,28 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const NETWORK_ERROR = "Erro de conexão. Tente novamente.";
 
 // Converte o formato da API 'is_host' para o formato do front 'isHost'.
-function toUser(data: { id: number; name: string; email: string; is_host: boolean; description: string;
-  avatar_url: string; }): User {
-  return { userId: data.id, name: data.name, email: data.email, isHost: data.is_host, description:data.description, avatarUrl: data.avatar_url };
+function toUser(data: {
+  id: number;
+  name: string;
+  email: string;
+  is_host: boolean;
+  description: string;
+  description_updated_at: string | null;
+  avatar_updated_at: string | null;
+  avatar_url: string;
+  reset_time: string;
+}): User {
+  return {
+    userId: data.id,
+    name: data.name,
+    email: data.email,
+    isHost: data.is_host,
+    description: data.description,
+    avatarUrl: data.avatar_url,
+    descriptionUpdatedAt: data.description_updated_at,
+    avatarUpdatedAt: data.avatar_updated_at,
+    resetTime: data.reset_time,
+  };
 }
 // função principal
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -148,7 +170,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loadingFetch, login, register, logout }}>
+    <AuthContext.Provider
+      value={{ user, loadingFetch, login, register, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
