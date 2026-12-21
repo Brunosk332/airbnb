@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     }
     // recebe a descrição que o usuário enviou e guarda numa const description
     const body = await request.json().catch(() => null);
-    const description = body?.description
+    const description = body?.description;
 
     // verifica se a descrição é válida
     if (typeof description !== "string" || description?.trim() === "") {
@@ -25,11 +25,18 @@ export async function POST(request: Request) {
     }
     // remove os espaços antes e depois da descrição
     const descriptionFormatted = description.trim();
-    // atualiza o banco de dados com a descrição nova
-    await pool.query(
-      `UPDATE airbnb.users SET description = $1  WHERE id = $2`,
+    // atualiza o banco de dados com a descrição nova, somente se ela for diferente da descrição já existente
+    const result = await pool.query(
+      `UPDATE airbnb.users SET description = $1  WHERE id = $2 AND description IS DISTINCT FROM $1`,
       [descriptionFormatted, user.user_id],
     );
+    // verifica se a descrição foi atualizada
+    if (result.rowCount === 0) {
+      return NextResponse.json(
+        { error: "Nenhuma alteração na descrição" },
+        { status: 200 },
+      );
+    }
     // retorna sucesso
     return NextResponse.json(
       { message: "Descrição atualizada com sucesso" },
