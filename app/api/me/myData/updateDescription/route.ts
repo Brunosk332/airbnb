@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     // verifica se a descrição foi atualizada
     if (result.rowCount === 0) {
       return NextResponse.json(
-        { error: "Nenhuma alteração na descrição" },
+        { message: "Nenhuma alteração na descrição" },
         { status: 200 },
       );
     }
