@@ -15,6 +15,20 @@ export async function POST(request: Request) {
         { status: 401 },
       );
     }
+    // verifica se o usuário pode atualizar a foto de acordo com o intervalo de 3 dias
+    const allowed = await pool.query(
+      `SELECT 1 FROM airbnb.users
+       WHERE id = $1
+         AND (avatar_updated_at IS NULL
+              OR avatar_updated_at <= NOW() - INTERVAL '3 days')`,
+      [user.user_id],
+    );
+    if (allowed.rowCount === 0) {
+      return NextResponse.json(
+        { error: "Você só pode atualizar sua foto de perfil a cada 3 dias" },
+        { status: 429 },
+      );
+    }
     // recebe o formData enviado pelo usuário
     const formData = await request.formData();
     // declara file como o arquivo que veio do formData
@@ -39,9 +53,10 @@ export async function POST(request: Request) {
     const url = await uploadToCloudinary(resizedImg);
     // atualiza o avatar do usuário com a url que foi recebida do cloudinary
     await pool.query(
-      `UPDATE airbnb.users SET avatar_url = $1, updated_at = CURRENT_TIMESTAMP  WHERE id = $2`,
+      `UPDATE airbnb.users SET avatar_url = $1, updated_at = NOW(), avatar_updated_at = NOW()  WHERE id = $2`,
       [url, user.user_id],
     );
+
     // retorna sucesso
     return NextResponse.json({ status: 200 });
   } catch (error) {

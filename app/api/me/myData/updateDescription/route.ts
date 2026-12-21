@@ -29,19 +29,31 @@ export async function POST(request: Request) {
     if (descriptionFormatted.length > 1000) {
       return NextResponse.json(
         { error: "a descrição deve ter um máximo de 1000 caracteres" },
-        { status: 401 },
+        { status: 400 },
       );
     }
     // atualiza o banco de dados com a descrição nova, somente se ela for diferente da descrição já existente
     const result = await pool.query(
-      `UPDATE airbnb.users SET description = $1, updated_at = CURRENT_TIMESTAMP  WHERE id = $2 AND description IS DISTINCT FROM $1`,
+      `UPDATE airbnb.users SET description = $1, updated_at = NOW(), description_updated_at = NOW() WHERE id = $2 AND description IS DISTINCT FROM $1 AND (description_updated_at IS NULL OR description_updated_at <= NOW() - INTERVAL '3 days')`,
       [descriptionFormatted, user.user_id],
     );
     // verifica se a descrição foi atualizada
     if (result.rowCount === 0) {
+      const verify = await pool.query(
+        `SELECT description = $1 AS same FROM airbnb.users WHERE id = $2`,
+        [descriptionFormatted, user.user_id],
+      );
+      // verifica se algo foi retornado
+      if (verify.rows[0]?.same) {
+        return NextResponse.json(
+          { message: "Nenhuma alteração na descrição" },
+          { status: 200 },
+        );
+      }
+      // retorna quando a descrição poderia ser atualizada, porém o usuário não pode alterar mais de 1 vez entre 3 dias
       return NextResponse.json(
-        { message: "Nenhuma alteração na descrição" },
-        { status: 200 },
+        { error: "Você só pode alterar a descrição a cada 3 dias" },
+        { status: 429 },
       );
     }
     // retorna sucesso
