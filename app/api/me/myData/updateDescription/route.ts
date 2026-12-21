@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     }
     // atualiza o banco de dados com a descrição nova, somente se ela for diferente da descrição já existente
     const result = await pool.query(
-      `UPDATE airbnb.users SET description = $1  WHERE id = $2 AND description IS DISTINCT FROM $1`,
+      `UPDATE airbnb.users SET description = $1, updated_at = CURRENT_TIMESTAMP  WHERE id = $2 AND description IS DISTINCT FROM $1`,
       [descriptionFormatted, user.user_id],
     );
     // verifica se a descrição foi atualizada

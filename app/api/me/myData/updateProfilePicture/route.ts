@@ -6,7 +6,6 @@ import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
   try {
-    
     // pega a sessão do usuário
     const user = await getSessionUser();
     // verifica se a sessão é válida
@@ -39,10 +38,10 @@ export async function POST(request: Request) {
     // envia para o cloudinary a imagem e retorna como uma string url
     const url = await uploadToCloudinary(resizedImg);
     // atualiza o avatar do usuário com a url que foi recebida do cloudinary
-    await pool.query(`UPDATE airbnb.users SET avatar_url = $1  WHERE id = $2`, [
-      url,
-      user.user_id,
-    ]);
+    await pool.query(
+      `UPDATE airbnb.users SET avatar_url = $1, updated_at = CURRENT_TIMESTAMP  WHERE id = $2`,
+      [url, user.user_id],
+    );
     // retorna sucesso
     return NextResponse.json({ status: 200 });
   } catch (error) {
