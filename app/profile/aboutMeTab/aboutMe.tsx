@@ -2,7 +2,7 @@ import {
   updateProfileDescription,
   updateProfilePicture,
 } from "@/lib/apiProfile";
-import type { User } from "../context/AuthContext";
+import type { User } from "../../context/AuthContext";
 import { useEffect, useState, useRef } from "react";
 import { resizeAvatar } from "@/lib/resizeImagesClient";
 import Image from "next/image";
@@ -14,7 +14,6 @@ interface Props {
 }
 // página principal do perfil
 export default function AboutMe({ user, initial }: Props) {
-  // inicial do nome do usuário
   // hooks
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");

@@ -118,6 +118,8 @@ export default function ReviewsBody() {
                 <Image
                   src={r.avatar_url}
                   alt={r.name}
+                  width={150}
+                  height={150}
                   className="h-10 w-10 rounded-full object-cover"
                 />
               ) : (

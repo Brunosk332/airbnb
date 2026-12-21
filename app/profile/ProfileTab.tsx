@@ -8,7 +8,7 @@ import PropertyBody from "./newProperty/propertyBody";
 import Reviews from "./reviewsTab";
 import MyProperties from "./properties";
 import { getNextTab, setNextTab } from "./nextTab";
-import AboutMe from "./aboutMe";
+import AboutMe from "./aboutMeTab/aboutMe";
 
 // types
 export type Tab =
@@ -92,7 +92,7 @@ function AboutMeTab({ initial, user }: { initial: string; user: User | null }) {
   }
   return (
     <div>
-<AboutMe user={user} initial={initial}/>
+<AboutMe user={user} initial={initial} />
     </div>
   );
 }
