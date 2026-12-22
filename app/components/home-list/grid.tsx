@@ -11,13 +11,17 @@ export interface Property {
   }
 interface GridProps {
     properties: Property[];
+    className?: string;
 }
-export default function Grid({properties}: GridProps) {
+export default function Grid({
+    properties,
+    className = "grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6",
+  }: GridProps) {
     return (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6 px-4 py-6 bg-white max-w-[1852px] mx-auto">
-            {properties.map((property) => (
-                <Card key={property.id} property={property} />
-            ))}
-        </div>
+      <div className={`grid ${className} gap-6 px-4 py-6 bg-white max-w-[1852px] mx-auto`}>
+        {properties.map((property) => (
+          <Card key={property.id} property={property} />
+        ))}
+      </div>
     );
-}
+  }
