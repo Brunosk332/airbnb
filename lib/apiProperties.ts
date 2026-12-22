@@ -20,6 +20,25 @@ export async function getUserProperties() {
     return { success: false, message: "Erro de conexão" };
   }
 }
+export async function getSimplifiedUserProperties() {
+  try {
+    // chama a API
+    const res = await fetch(`${API_URL}/properties/simplified/user`);
+    // verifica se as propriedades vieram
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        success: false,
+        message: data.error ?? "erro ao buscar propriedades",
+      };
+    }
+    // retorna as propriedades
+    const data = await res.json().catch(() => ({}));
+    return { success: true, data };
+  } catch {
+    return { success: false, message: "Erro de conexão" };
+  }
+}
 // Cria uma nova propriedade, e envia o formulário com as imagens.
 export async function newProperty(formData: FormData) {
   try {
