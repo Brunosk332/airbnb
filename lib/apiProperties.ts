@@ -23,7 +23,7 @@ export async function getUserProperties() {
 export async function getSimplifiedUserProperties() {
   try {
     // chama a API
-    const res = await fetch(`${API_URL}/properties/simplified/user`);
+    const res = await fetch(`${API_URL}/properties/simplified/user/`);
     // verifica se as propriedades vieram
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
