@@ -23,7 +23,9 @@ export type Tab =
 // page
 export default function ProfileTabs() {
   // useState que define as abas, a aba que abrirá automaticamente será a que está em getNextTab, e se não tiver nada nela, abre a aba do perfil
-  const [activeTab, setActiveTab] = useState<Tab>(() => getNextTab() ?? "aboutMe");
+  const [activeTab, setActiveTab] = useState<Tab>(
+    () => getNextTab() ?? "aboutMe",
+  );
   const { user } = useAuth();
   //inicial do nome do usuário
   const initial = user?.name?.charAt(0).toUpperCase() ?? "?";
@@ -71,12 +73,18 @@ export default function ProfileTabs() {
       {/* Conteúdo */}
       <div>
         {activeTab === "aboutMe" && (
-          <AboutMeTab initial={initial} user={user} />
+          <AboutMeTab
+            initial={initial}
+            user={user}
+            setActiveTab={setActiveTab}
+          />
         )}
         {activeTab === "bookings" && <BookingsTab />}
         {activeTab === "pastBookings" && <PastBookingsTab />}
         {activeTab === "connections" && <ConectionsTab />}
-        {activeTab === "properties" && <PropertiesTab setActiveTab={setActiveTab} />}
+        {activeTab === "properties" && (
+          <PropertiesTab setActiveTab={setActiveTab} />
+        )}
         {activeTab === "newProperty" && (
           <NewPropertyTab setActiveTab={setActiveTab} />
         )}
@@ -86,13 +94,25 @@ export default function ProfileTabs() {
   );
 }
 // perfil do usuário
-function AboutMeTab({ initial, user }: { initial: string; user: User | null }) {
-  if (!user){
+function AboutMeTab({
+  initial,
+  user,
+  setActiveTab,
+}: {
+  initial: string;
+  user: User | null;
+  setActiveTab: (tab: Tab) => void;
+}) {
+  if (!user) {
     return <div>Usuário não encontrado.</div>;
   }
   return (
     <div>
-<AboutMe user={user} initial={initial} />
+      <AboutMe
+        user={user}
+        initial={initial}
+        onNewProperty={() => setActiveTab("newProperty")}
+      />
     </div>
   );
 }
