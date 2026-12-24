@@ -6,6 +6,7 @@ import { LanguageMenu } from "./languageMenu";
 import { MenuButton } from "./menu";
 import { SearchBar } from "./searchbar";
 import { usePathname } from "next/navigation";
+import SearchButton from "./search";
 import ProfileButton from "./profile";
 export default function Header() {
   const pathname = usePathname();
@@ -53,6 +54,7 @@ export default function Header() {
                 <BecomeAnHost />
               </div>
               <LanguageMenu />
+              <SearchButton />
               <ProfileButton />
               <MenuButton />
             </div>
