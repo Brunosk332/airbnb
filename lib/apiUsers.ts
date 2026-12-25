@@ -1,6 +1,6 @@
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3000/api";
 
-export async function getPropertiesByUser(userId: number) {
+export async function getPropertiesByUser(userId: string) {
   try {
     // chama a API
     const res = await fetch(`${API_URL}/properties/simplified/${userId}`);
