@@ -46,3 +46,25 @@ export async function checkHost() {
     return { success: false, message: "Erro de conexão"};
   }
 }
+
+// função para buscar os hóspedes das propriedades do usuário
+export async function getMyGuests() {
+  try {
+    // chama a API
+    const res = await fetch(`${API_URL}/me/guests`, {
+      cache: "no-store",
+    });
+    const data = await res.json().catch(() => ({}));
+    // verifica se a API retornou sucesso
+    if (!res.ok) {
+      return {
+        success: false,
+        message: data.error ?? "Erro ao buscar hóspedes",
+      };
+    }
+    // retorna a resposta da API
+    return { success: true, data };
+  } catch {
+    return { success: false, message: "Erro de conexão" };
+  }
+}
