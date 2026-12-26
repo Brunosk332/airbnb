@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { DatabaseError } from "pg";
-import { TomorrowInBrasiliaFormatted, } from "@/lib/dates";
+import { TomorrowInBrasiliaFormatted } from "@/lib/dates";
 // API
 export async function POST(request: Request) {
   try {
@@ -15,31 +15,20 @@ export async function POST(request: Request) {
       );
     }
     // pega os dados do corpo da requisição
-    const {
-      property_id,
-      check_in,
-      check_out,
-      paymentMethod,
-      guests,
-    } = await request.json().catch(() => null);
-    
+    const { property_id, check_in, check_out, paymentMethod, guests } =
+      await request.json().catch(() => null);
+
     //transforma a const guest  em um numero
     const guestsNumber = Number(guests);
     // verifica se os campos obrigatórios não estão vazios
-    
-    if (
-      !property_id ||
-      !check_in ||
-      !check_out ||
-      !paymentMethod ||
-      !guests
-    ) {
+
+    if (!property_id || !check_in || !check_out || !paymentMethod || !guests) {
       return NextResponse.json(
         { error: "Campos obrigatórios não preenchidos" },
         { status: 400 },
       );
     }
-    
+
     // esta api não tem pagamento implementado então não é necessário preencher os dados de pix ou cartao com algo real
 
     // verifica se a propriedade existe no banco de dados puxando o id do host e o preço por noite da propriedade
@@ -118,8 +107,8 @@ export async function POST(request: Request) {
     // verifica o preço por noite da propriedade no banco de dados
     const pricePerNight = Number(verifyProperty.rows[0].price_per_night);
     // converte a data para dias
-    const checkInDate = new Date(check_in)
-    const checkOutDate = new Date(check_out)
+    const checkInDate = new Date(check_in);
+    const checkOutDate = new Date(check_out);
     const nights =
       (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24);
     let total_price = 0;
@@ -129,7 +118,6 @@ export async function POST(request: Request) {
     } else if (paymentMethod === "card") {
       total_price = Math.round(pricePerNight * nights * 1.108);
     } else {
-
       return NextResponse.json(
         { error: "Método de pagamento inválido" },
         { status: 400 },
@@ -161,7 +149,7 @@ export async function POST(request: Request) {
         total_price,
         guestsNumber,
         user.user_id,
-        paymentMethod,
+        paymentMethod === "card" ? "Cartão de crédito" : "Pix",
         "confirmed",
       ],
     );
