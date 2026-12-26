@@ -1,6 +1,9 @@
+"use client";
 import Image from "next/image";
 import PropertiesGrid from "./properties";
-
+import { useEffect, useState } from "react";
+import { getUserById } from "@/lib/apiUsers";
+// types
 export type User = {
   id: number;
   name: string;
@@ -8,14 +11,40 @@ export type User = {
   avatar_url: string | null;
   is_host: boolean;
 };
-
-export default function User({ user }: { user: User }) {
+// componente users
+export default function User({ id }: { id: string }) {
+  // hooks
+  const [user, setUser] = useState<User | null>(null);
+  const [error, setError] = useState("");
   const initial = user?.name?.trim()?.charAt(0)?.toUpperCase() || "?";
-
-  // descrição grande vai para baixo do cartão, igual no AboutMe
+  // useEffect para procurar o usuário, roda toda vez que o id muda
+  useEffect(() => {
+    async function getUser() {
+      try {
+        // procura pelo usuário
+        const res = await getUserById(id);
+        // se der erro ao buscar o usuário
+        if (!res.success) {
+          setError(res.message);
+          return;
+        }
+        // define o usuário com o usuário que foi retornado da API
+        setUser(res.data);
+      } catch {
+        setError("Erro ao buscar usuário, tente novamente");
+      }
+    }
+    getUser();
+  }, [id]);
+  // descrição grande vai para baixo do cartão
   const longDescription =
-    (user.description?.length ?? 0) > 300 ||
-    (user.description?.split("\n").length ?? 0) > 6;
+    (user?.description?.length ?? 0) > 300 ||
+    (user?.description?.split("\n").length ?? 0) > 6;
+  // se houver erro
+  if (error) return <p className="p-10 text-center text-red-600">{error}</p>;
+  // se o usuário for null
+  if (!user)
+    return <p className="p-10 text-center text-gray-500">Carregando...</p>;
 
   return (
     <main className="mx-auto w-full max-w-4xl px-6 py-10">
@@ -63,7 +92,7 @@ export default function User({ user }: { user: User }) {
         </div>
       </div>
       <hr className="my-8" />
-      {user.is_host && <PropertiesGrid />}
+      {user.is_host && <PropertiesGrid userId={id}/>}
     </main>
   );
 }
