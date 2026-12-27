@@ -56,7 +56,7 @@ export default function ProfileTabs() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium cursor-pointer ${
                 activeTab === tab.id ? "bg-neutral-100" : "hover:bg-neutral-50"
               }`}
             >
