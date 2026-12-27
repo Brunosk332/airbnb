@@ -149,7 +149,7 @@ export async function POST(request: Request) {
         total_price,
         guestsNumber,
         user.user_id,
-        paymentMethod === "card" ? "Cartão de crédito" : "Pix",
+        paymentMethod,
         "confirmed",
       ],
     );

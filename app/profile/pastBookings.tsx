@@ -105,7 +105,11 @@ transition-colors"
       {/* preço, pagamento  e id*/}
       <div className="flex flex-col gap-1">
         <p className="font-semibold">R$ {booking.total_price}</p>
-        <p className="text-neutral-600">{booking.payment_method}</p>
+        <p className="text-neutral-600">
+          {booking.payment_method === "card"
+            ? "Cartão de crédito"
+            : "Pix"}
+        </p>
         <p className="text-neutral-600">ID: {booking.property_id}</p>
       </div>
     </div>

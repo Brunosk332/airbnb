@@ -101,7 +101,11 @@ export default function ByProperty({
                     <p className="text-neutral-600">
                       {booking.rating ? `★ ${booking.rating}` : "Sem avaliação"}
                     </p>
-                    <p className="text-neutral-600">{booking.payment_method}</p>
+                    <p className="text-neutral-600">
+                      {booking.payment_method === "card"
+                        ? "Cartão de crédito"
+                        : "Pix"}
+                    </p>
                   </div>
                 </div>
               );
