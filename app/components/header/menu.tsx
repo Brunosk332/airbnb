@@ -3,11 +3,13 @@ import { useState, useRef, useEffect } from "react"; // ← tudo importado junto
 import { useAuth } from "../../context/AuthContext";
 import Image from "next/image";
 import Link from "next/link";
+import { BecomeAnHost } from "./becomeAnHost";
 // page
 export function MenuButton() {
   //hooks
   const [MenuOpen, setMenuOpen] = useState(false);
   const [logoutMenu, setLogoutMenu] = useState(false);
+  const [becomeHost, setBecomeHost] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
@@ -95,10 +97,22 @@ export function MenuButton() {
           </button>
           <hr className="mx-4 border-stone-400 my-3" />
 
-          {/* MENU TORNAR-SE Host*/}
+          {/* MENU TORNAR-SE Host, só aparece quando o usuário não for um host*/}
           { !user?.isHost && (
             <div>
           <button className="w-full text-left px-6 py-1.5 hover:bg-gray-100 flex items-center justify-between gap-3">
+            {/* Se o usuário estiver logado e não for host abre a caixa e inicia o processo de tornar-se host, se não estiver logado, redireciona ele à página de login */}
+            {user && !user.isHost ? (
+            <button onClick={() => setBecomeHost(true)} className="flex flex-col ">
+              <span className="font-semibold  text-stone-900">
+                Torne-se um anfitrião
+              </span>
+              <span className="w-full text- text-xs">
+                É fácil começar a receber hóspedes, oferecer serviços ou
+                experiências e ganhar uma renda extra.
+              </span>
+            </button>
+            ) : (            
             <Link href="/login" className="flex flex-col ">
               <span className="font-semibold  text-stone-900">
                 Torne-se um anfitrião
@@ -107,7 +121,8 @@ export function MenuButton() {
                 É fácil começar a receber hóspedes, oferecer serviços ou
                 experiências e ganhar uma renda extra.
               </span>
-            </Link>
+            </Link>)
+}
             <Image
               src="/img/anfitriao.png"
               alt=""
@@ -202,6 +217,11 @@ gap-3"
               </button>
             </div>
           </div>
+        </div>
+      )}
+      {becomeHost && (
+        <div>
+          <BecomeAnHost />
         </div>
       )}
     </div>
