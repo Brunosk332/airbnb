@@ -27,7 +27,7 @@ export default function ReviewPage() {
         // permite o usuario editar seu comentario
       } else if (status === 200) {
         setExistingReview({
-          stars: Number(data.review.rating),
+          stars: Number(data?.review.rating),
           comment: data.review.comment,
         });
         setReviewStatus("edit");

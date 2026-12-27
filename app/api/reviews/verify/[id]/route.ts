@@ -51,7 +51,7 @@ export async function GET(
       );
     }
     // retorna a resposta
-    return NextResponse.json({ status: 201 });
+    return NextResponse.json({ canComment: true }, { status: 201 });
   } catch (error) {
     console.error(error);
     return NextResponse.json(
