@@ -94,6 +94,10 @@ export function MenuButton() {
             </span>
           </button>
           <hr className="mx-4 border-stone-400 my-3" />
+
+          {/* MENU TORNAR-SE Host*/}
+          { !user?.isHost && (
+            <div>
           <button className="w-full text-left px-6 py-1.5 hover:bg-gray-100 flex items-center justify-between gap-3">
             <Link href="/login" className="flex flex-col ">
               <span className="font-semibold  text-stone-900">
@@ -113,6 +117,9 @@ export function MenuButton() {
             />
           </button>
           <hr className="mx-4 border-stone-400 my-3" />
+          </div>
+          )
+}
           <button
             className="w-full text-left px-6 py-1.5 hover:bg-gray-100 flex items-center 
 gap-3"
@@ -156,6 +163,7 @@ gap-3"
           </div>
         </div>
       )}
+      {/* MENU DE LOGOUT */}
       {logoutMenu && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
