@@ -9,6 +9,7 @@ import Reviews from "./reviewsTab";
 import MyProperties from "./properties";
 import { getNextTab, setNextTab } from "./nextTab";
 import AboutMe from "./aboutMeTab/aboutMe";
+import Guests from "./guestsTab/guestsTab";
 
 // types
 export type Tab =
@@ -18,7 +19,8 @@ export type Tab =
   | "connections"
   | "newProperty"
   | "reviews"
-  | "properties";
+  | "properties"
+  | "guests"
 
 // page
 export default function ProfileTabs() {
@@ -38,6 +40,7 @@ export default function ProfileTabs() {
     { id: "properties", label: "Minhas Propriedades", icon: "🏠" },
     { id: "newProperty", label: "Nova propriedade", icon: "➕" },
     { id: "reviews", label: "Avaliações", icon: "⭐" },
+    { id: "guests", label: "Hóspedes", icon: "🛎️" },
   ];
   useEffect(() => {
     setNextTab(null);
@@ -89,6 +92,7 @@ export default function ProfileTabs() {
           <NewPropertyTab setActiveTab={setActiveTab} />
         )}
         {activeTab === "reviews" && <ReviewsTab />}
+        {activeTab === "guests" && <GuestsTab />}
       </div>
     </div>
   );
@@ -172,6 +176,13 @@ function ReviewsTab() {
   return (
     <div>
       <Reviews />
+    </div>
+  );
+}
+function GuestsTab() {
+  return (
+    <div>
+      <Guests />
     </div>
   );
 }
