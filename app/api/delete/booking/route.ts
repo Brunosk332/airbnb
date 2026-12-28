@@ -13,8 +13,9 @@ export async function PUT(request: Request) {
       );
     }
     // recebe o que foi enviado na requisição
-    const { bookingId } = await request.json();
+    const  bookingId  = await request.json();
     // verifica se o id  é válido
+
     if (!Number?.isInteger(bookingId) || bookingId <= 0) {
       return NextResponse.json(
         { error: "Erro ao obter o id da reserva" },
@@ -23,14 +24,14 @@ export async function PUT(request: Request) {
     }
     // altera o status da reserva para cancelled
     const cancelledBooking = await pool.query(
-      `UPDATE airbnb.bookings SET status = 'cancelled', updated_at = NOW() WHERE guest_id = $1 AND id = $2 AND status = 'confirmed' RETURNING id`,
+      `UPDATE airbnb.bookings SET status = 'cancelled', updated_at = NOW() WHERE guest_id = $1 AND id = $2 AND status = 'confirmed' AND check_in > CURRENT_DATE RETURNING id`,
       [user.user_id, bookingId],
     );
     // verifica se a reserva foi cancelada com sucesso
     if (cancelledBooking.rowCount === 0) { 
       return NextResponse.json(
-        { error: "Reserva não encontrada para esta conta" },
-        { status: 404 },
+        { error: "Não foi possível cancelar esta reserva" },
+        { status: 403 },
       );
     }
     // retorna sucesso

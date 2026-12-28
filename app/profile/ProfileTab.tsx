@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useAuth, type User } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
-import Bookings from "./bookings";
+import Bookings from "./bookingsTab/bookings";
 import PropertyBody from "./newProperty/propertyBody";
 import Reviews from "./reviewsTab";
 import MyProperties from "./propertiesTab/properties";
