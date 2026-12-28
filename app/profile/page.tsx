@@ -11,9 +11,9 @@ if (loadingFetch) {
   return <LoadingScreen />;
 }
   return (
-    <>
+    <div>
       <LogoutHeader />
       <ProfileTabs />
-    </>
+    </div>
   )
 }

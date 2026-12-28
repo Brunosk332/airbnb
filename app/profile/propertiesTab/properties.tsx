@@ -2,12 +2,14 @@
 import { useState, useEffect } from "react";
 import { getUserProperties } from "@/lib/apiProperties";
 import Image from "next/image";
-import { Tab } from "./profileTab";
+import { Tab } from "../profileTab";
+import DeactivatePropertyMenu from "./deactivateProperty";
+import ReactivatePropertyMenu from "./reactivateMenu";
 // types
 type Props = {
-    tab: (tab: Tab) => void;
-  }
-
+  tab: (tab: Tab) => void;
+};
+// type da propriedade
 interface Property {
   id: number;
   type: string;
@@ -21,17 +23,22 @@ interface Property {
   has_wifi: boolean;
   has_parking: boolean;
   cover: string;
+  status: string;
 }
 // page com parâmetro para mudar de aba
-export default function MyProperties({tab}: Props) {
+export default function MyProperties({ tab }: Props) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-// busca as propriedades do usuário
+  const [deactivateMenu, setDeactivateMenu] = useState<number | null>(null);
+  const [reactivateMenu, setReactivateMenu] = useState<number | null>(null);
+  // busca as propriedades do usuário
   useEffect(() => {
     async function load() {
       try {
+        // busca a propriedade
         const res = await getUserProperties();
+        // caso não encontre a propriedade ou ocorra um erro, exibe o erro na tela
         if (!res.success) {
           setError(res.message || "Erro ao buscar propriedades");
           return;
@@ -45,10 +52,10 @@ export default function MyProperties({tab}: Props) {
     }
     load();
   }, []);
-// exibe na tela caso aconteça erro ou ainda esteja buscando as propriedades
+  // exibe na tela caso aconteça erro ou ainda esteja buscando as propriedades
   if (loading) return <p>Carregando...</p>;
   if (error) return <p className="text-red-600">{error}</p>;
-// exibe na tela se não houverem propriedades
+  // exibe na tela se não houverem propriedades
   if (properties.length === 0) {
     return (
       <div>
@@ -63,7 +70,9 @@ export default function MyProperties({tab}: Props) {
               className="object-contain"
             />
           </div>
-          <h3 className="text-xl font-bold mb-2">Anuncie seu primeiro espaço</h3>
+          <h3 className="text-xl font-bold mb-2">
+            Anuncie seu primeiro espaço
+          </h3>
           <p className="text-neutral-600 mb-6">
             Publique sua propriedade com fotos, preço e comodidades para começar
             a receber hóspedes.
@@ -79,18 +88,34 @@ export default function MyProperties({tab}: Props) {
       </div>
     );
   }
-// JSX principal com as propriedades
+  // JSX principal com as propriedades
   return (
     <div>
+      {deactivateMenu && (
+        <div>
+          <DeactivatePropertyMenu // menu de desativar propriedades
+            propertyId={deactivateMenu}
+            closeMenu={() => setDeactivateMenu(null)}
+          />
+        </div>
+      )}
+      {reactivateMenu && (
+        <div>
+          <ReactivatePropertyMenu // menu de reativar propriedades
+            propertyId={reactivateMenu}
+            closeMenu={() => setReactivateMenu(null)}
+          />
+        </div>
+      )}
       <h2 className="text-2xl font-semibold mb-6">Minhas propriedades</h2>
 
       {properties.map((property) => (
         <div
           key={property.id}
-          className="grid grid-cols-1 sm:grid-cols-4 gap-6 rounded-xl border border-neutral-200 p-4 mb-4"
+          className="grid grid-cols-1 sm:grid-cols-[130px_1fr_1fr_100] items-start gap-6 rounded-xl border border-neutral-200 p-4 pr-5 mb-4"
         >
           <div className="flex flex-col gap-1">
-            <Image
+            <Image // imagem de capa da propriedade
               src={property.cover}
               alt={"/img/placeholder.jpg"}
               width={128}
@@ -104,14 +129,9 @@ export default function MyProperties({tab}: Props) {
             <p className="font-semibold">
               R$ {property.price_per_night} / noite
             </p>
-          </div>
-
-          <div className="flex flex-col gap-1 text-neutral-600">
             <p>Hóspedes: {property.max_guests}</p>
             <p>Quartos: {property.bedrooms}</p>
-            <p>ID: {property.id}</p>
           </div>
-
           <div className="flex flex-col gap-1 text-neutral-600">
             <p>Animais: {property.allows_pets ? "Sim" : "Não"}</p>
             <p>Wi-Fi: {property.has_wifi ? "Sim" : "Não"}</p>
@@ -120,6 +140,37 @@ export default function MyProperties({tab}: Props) {
               Criada em:{" "}
               {new Date(property.created_at).toLocaleDateString("pt-BR")}
             </p>
+            <p>
+              Status: {property.status === "active" ? "Ativa" : "Desativada"}
+            </p>
+          </div>
+          <div className="flex flex-col h-full gap-1 text-neutral-600">
+            <p>ID: {property.id}</p>
+            <button
+              onClick={() => null}
+              className="bg-pink-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-pink-700 
+transition-colors"
+            >
+              Editar
+            </button>
+            {property.status === "active" ? ( // botão de desativar
+              <button
+                onClick={() => setDeactivateMenu(property.id)}
+                className="bg-neutral-800 text-white rounded-lg px-4 py-3  mt-auto font-semibold hover:bg-neutral-600 
+transition-colors"
+              >
+                Desativar
+              </button>
+            ) : (
+              // botão de ativar
+              <button
+                onClick={() => setReactivateMenu(property.id)}
+                className="bg-neutral-700 text-white rounded-lg px-3 py-3 mt-auto font-semibold hover:bg-neutral-600 
+ransition-colors"
+              >
+                Reativar
+              </button>
+            )}
           </div>
         </div>
       ))}

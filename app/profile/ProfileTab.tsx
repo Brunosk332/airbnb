@@ -6,7 +6,7 @@ import PastBookings from "./pastBookings";
 import Bookings from "./bookings";
 import PropertyBody from "./newProperty/propertyBody";
 import Reviews from "./reviewsTab";
-import MyProperties from "./properties";
+import MyProperties from "./propertiesTab/properties";
 import { getNextTab, setNextTab } from "./nextTab";
 import AboutMe from "./aboutMeTab/aboutMe";
 import Guests from "./guestsTab/guestsTab";
@@ -20,7 +20,7 @@ export type Tab =
   | "newProperty"
   | "reviews"
   | "properties"
-  | "guests"
+  | "guests";
 
 // page
 export default function ProfileTabs() {
