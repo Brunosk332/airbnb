@@ -10,6 +10,7 @@ export async function GET() {
        FROM airbnb.properties p
        JOIN airbnb.images i ON i.property_id = p.id AND i.category = 'cover'
        LEFT JOIN airbnb.reviews r ON r.property_id = p.id
+       WHERE p.status = 'active'
        GROUP BY p.id, i.url`,
     );
 

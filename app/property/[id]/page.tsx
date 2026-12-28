@@ -18,7 +18,8 @@ export default async function PropertyDetails({
   if (!res.success) {
     return <div className="p-8">Propriedade não encontrada</div>;
   }
-  const property = res.data
+  const property = res.data;
+  const isPaused = property.status === "inactive";
 // imagens da propriedade
   const gallery = property.images ?? [
     property.imageUrl, 
@@ -32,6 +33,11 @@ export default async function PropertyDetails({
     <div className="min-h-screen w-full bg-white">
       <div className="bg-white max-w-300 mx-auto">
         <Header />
+        {isPaused && (
+          <div className="mb-4 rounded-xl bg-neutral-900 px-6 py-3 text-center text-sm font-semibold text-white">
+            Anúncio pausado
+          </div>
+        )}
         {/* Título e ações */}
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-2xl font-semibold">{property.type}</h1>
@@ -120,12 +126,20 @@ export default async function PropertyDetails({
                   R$ {Number(property.price_per_night)}
                 </span>
               </p>
-<BookingDatesProvider>
-  <Booking property={property} />
-</BookingDatesProvider>
-              <p className="text-center text-sm text-neutral-500 mt-2">
-                Você ainda não será cobrado
-              </p>
+              {isPaused ? (
+                <p className="mt-4 rounded-lg bg-neutral-900 px-4 py-3 text-center text-sm font-semibold text-white">
+                  Anúncio pausado
+                </p>
+              ) : (
+                <>
+                  <BookingDatesProvider>
+                    <Booking property={property} />
+                  </BookingDatesProvider>
+                  <p className="text-center text-sm text-neutral-500 mt-2">
+                    Você ainda não será cobrado
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>

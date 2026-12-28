@@ -31,15 +31,23 @@ export async function POST(request: Request) {
 
     // esta api não tem pagamento implementado então não é necessário preencher os dados de pix ou cartao com algo real
 
-    // verifica se a propriedade existe no banco de dados puxando o id do host e o preço por noite da propriedade
+    // verifica se a propriedade existe no banco de dados puxando o id do host, preço por noite, máximo de hóspedes e status
     const verifyProperty = await pool.query(
-      "SELECT host_id, price_per_night, max_guests FROM airbnb.properties WHERE id = $1",
+      "SELECT host_id, price_per_night, max_guests, status FROM airbnb.properties WHERE id = $1",
       [property_id],
     );
     if (verifyProperty.rows.length === 0) {
       return NextResponse.json(
         { error: "Propriedade não encontrada" },
         { status: 404 },
+      );
+    }
+
+    // garante que propriedades inativas/pausadas não possam ser reservadas
+    if (verifyProperty.rows[0].status !== "active") {
+      return NextResponse.json(
+        { error: "Este anúncio está pausado e não aceita reservas" },
+        { status: 403 },
       );
     }
 
@@ -150,7 +158,7 @@ export async function POST(request: Request) {
         guestsNumber,
         user.user_id,
         paymentMethod,
-        "confirmed",
+        "confirmed", 
       ],
     );
 

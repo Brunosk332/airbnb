@@ -18,7 +18,7 @@ export async function GET(
   try {
     // seleciona todas as propriedades
     const propertyDetails = await pool.query(
-      `SELECT p.id, p.type, p.location, p.price_per_night, i.url, COALESCE(AVG(r.rating), 0 ) AS rating, COUNT(r.id) AS total_reviews FROM airbnb.properties p JOIN airbnb.images i ON i.property_id = p.id AND category = 'cover' LEFT JOIN airbnb.reviews r ON r.property_id = p.id WHERE p.host_id = $1 GROUP BY p.id, i.url`,
+      `SELECT p.id, p.type, p.location, p.price_per_night, i.url, COALESCE(AVG(r.rating), 0 ) AS rating, COUNT(r.id) AS total_reviews FROM airbnb.properties p JOIN airbnb.images i ON i.property_id = p.id AND category = 'cover' LEFT JOIN airbnb.reviews r ON r.property_id = p.id WHERE p.host_id = $1 AND p.status = 'active' GROUP BY p.id, i.url`,
       [userIdNum],
     );
     // retorna as propriedades
