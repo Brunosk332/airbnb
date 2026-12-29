@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { getReviews } from "@/lib/apiReviews";
 import ReviewsBody from "./reviewsBody";
+import DeleteButton from "@/app/profile/reviewsTab/deleteButton";
 // page
 export default function ReviewPage() {
   //hooks
@@ -11,7 +12,7 @@ export default function ReviewPage() {
   const [reviewStatus, setReviewStatus] = useState("");
   const [commentMenu, setCommentMenu] = useState(false);
   const [existingReview, setExistingReview] = useState<
-    { stars: number; comment: string } | undefined
+    { id: number; stars: number; comment: string } | undefined
   >();
   const property = useParams<{ id: string }>();
   const propertyId = property.id;
@@ -27,6 +28,7 @@ export default function ReviewPage() {
         // permite o usuario editar seu comentario
       } else if (status === 200) {
         setExistingReview({
+          id: Number(data?.review.id),
           stars: Number(data?.review.rating),
           comment: data.review.comment,
         });
@@ -57,7 +59,7 @@ export default function ReviewPage() {
   // se o usuário tiver permissão para comentar
   if (reviewStatus === "comment")
     return (
-      <div>
+      <div className="grid grid-cols-2">
         <button
           className="ml-4 mt-5 bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-600"
           onClick={() => {
@@ -71,7 +73,7 @@ export default function ReviewPage() {
           Comentar
         </button>
         {commentMenu && (
-          <div>
+          <div >
             <CommentBody existingReview={existingReview} />
           </div>
         )}
@@ -82,18 +84,21 @@ export default function ReviewPage() {
   if (reviewStatus === "edit")
     return (
       <div>
-        <button
-          className="ml-4 mt-5 bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-600"
-          onClick={() => {
-            if (!commentMenu) {
-              setCommentMenu(true);
-            } else {
-              setCommentMenu(false);
-            }
-          }}
-        >
-          Editar comentário
-        </button>
+        <div className="ml-4 mt-5 flex items-center gap-3">
+          <button
+            className="bg-pink-600 text-white px-4 py-3 font-semibold rounded-lg hover:bg-pink-700"
+            onClick={() => {
+              if (!commentMenu) {
+                setCommentMenu(true);
+              } else {
+                setCommentMenu(false);
+              }
+            }}
+          >
+            Editar comentário
+          </button>
+          {existingReview && <DeleteButton reviewId={existingReview.id} />}
+        </div>
         {commentMenu && (
           <div>
             <CommentBody existingReview={existingReview} />

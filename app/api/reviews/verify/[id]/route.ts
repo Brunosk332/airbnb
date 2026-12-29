@@ -40,7 +40,7 @@ export async function GET(
 
     // verifica se o usuário já comentou na propriedade
     const existingReview = await pool.query(
-      `SELECT comment, rating FROM airbnb.reviews WHERE property_id = $1 AND user_id = $2`,
+      `SELECT id, comment, rating FROM airbnb.reviews WHERE property_id = $1 AND user_id = $2`,
       [propertyIdNumber, user.user_id],
     );
     // se ele ja comentou retorna status 200
