@@ -30,7 +30,7 @@ export default function CancelBookingMenu({bookingId, closeMenu}: Props) {
       }
       setSuccessMenu(true);
     } catch {
-      setError("Erro ao cancelar reservaa, tente novamente mais tarde");
+      setError("Erro ao cancelar reserva, tente novamente mais tarde");
     } finally {
       cancellingRef.current = false;
       setLoading(false);

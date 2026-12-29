@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useState, useEffect } from "react";
 import { userReviews } from "@/lib/apiReviews"
 import Link from "next/link";
+import DeleteButton from "./deleteButton";
 //  types
 interface Review {
   id: number;
@@ -22,7 +23,6 @@ export default function Reviews() {
     async function fetchReviews() {
       try {
         const res = await userReviews()
-        console.log("res res res res res res res res", res)
         setReviews(res.reviews)
       } finally {
         setLoading(false);
@@ -119,6 +119,7 @@ transition-colors">
           Editar
         </button>
         </Link>
+        <DeleteButton reviewId={review.id}/>
             </div>
           </div>
         ))

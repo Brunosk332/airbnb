@@ -5,7 +5,7 @@ import { useAuth, type User } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
 import Bookings from "./bookingsTab/bookings";
 import PropertyBody from "./newProperty/propertyBody";
-import Reviews from "./reviewsTab";
+import Reviews from "./reviewsTab/reviewsTab";
 import MyProperties from "./propertiesTab/properties";
 import { getNextTab, setNextTab } from "./nextTab";
 import AboutMe from "./aboutMeTab/aboutMe";
