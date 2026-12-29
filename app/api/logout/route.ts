@@ -15,8 +15,8 @@ export async function POST() {
     }
     // deleta o cookie da sessão
     await pool.query(
-      "DELETE FROM airbnb.sessions WHERE session_token = $1",
-      [user.user_id],
+      "DELETE FROM airbnb.sessions WHERE id = $1",
+      [user.id],
     );
 
     // apaga o cookie do navegador
