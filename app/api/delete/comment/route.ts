@@ -13,7 +13,7 @@ export async function DELETE(request: Request) {
       );
     }
     // recebe os ids que foram enviados na requisição
-    const { reviewId } = await request.json();
+    const reviewId = await request.json();
     // verifica se o id da review é válido
     if (!Number?.isInteger(reviewId) || reviewId <= 0) {
       return NextResponse.json(

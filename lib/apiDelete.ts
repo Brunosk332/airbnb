@@ -47,7 +47,7 @@ export async function ReactivateProperty(propertyId: number) {
   }
 }
 // função para deletar uma avaliação do usuário
-export async function DeleteReview(reviewId: string) {
+export async function DeleteReview(reviewId: number) {
   try {
     // chama a API enviando o id da avaliação
     const res = await fetch(`${API_URL}/delete/comment`, {
@@ -70,13 +70,13 @@ export async function DeleteReview(reviewId: string) {
   }
 }
 // função para cancelar uma reserva do usuário
-export async function CancelBooking(reviewId: number) {
+export async function CancelBooking(bookingId: number) {
   try {
     // chama a API e envia o id da reserva
     const res = await fetch(`${API_URL}/delete/booking`, {
       method: "PUT",
       headers: { "Content-type": "application/json" },
-      body: JSON.stringify(reviewId),
+      body: JSON.stringify(bookingId),
     });
     const data = await res.json().catch(() => ({}));
     // verifica se a API retornou sucesso
@@ -86,6 +86,8 @@ export async function CancelBooking(reviewId: number) {
         message: data.error ?? "Erro ao cancelar reserva",
       };
     }
+    // retorna sucesso
+    return { success: true };
   } catch {
     return { success: false, message: "Erro de conexão" };
   }
