@@ -10,7 +10,7 @@ export default function ReviewPage() {
   //hooks
   const [loading, setLoading] = useState(true);
   const [reviewStatus, setReviewStatus] = useState("");
-  const [commentMenu, setCommentMenu] = useState(false);
+  const [commentMenu, setCommentMenu] = useState<true | false>(false);
   const [existingReview, setExistingReview] = useState<
     { id: number; stars: number; comment: string } | undefined
   >();
@@ -51,56 +51,47 @@ export default function ReviewPage() {
   // se não puder comentar exibe somente avaliações
   if (reviewStatus === "unavailable" || reviewStatus === "error")
     return (
-      <div>
-        {" "}
+      <div className="mt-6">
         <ReviewsBody />
       </div>
     );
   // se o usuário tiver permissão para comentar
   if (reviewStatus === "comment")
     return (
-      <div className="grid grid-cols-2">
-        <button
-          className="ml-4 mt-5 bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-600"
-          onClick={() => {
-            if (!commentMenu) {
-              setCommentMenu(true);
-            } else {
-              setCommentMenu(false);
-            }
-          }}
-        >
-          Comentar
-        </button>
+      <div className="mt-6">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg bg-pink-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-pink-700"
+            onClick={() => setCommentMenu(!commentMenu)}
+          >
+            {commentMenu ? "Fechar" : "Comentar"}
+          </button>
+        </div>
         {commentMenu && (
-          <div >
+          <div className="mt-4">
             <CommentBody existingReview={existingReview} />
           </div>
         )}
         <ReviewsBody />
       </div>
     );
-  // se o usuáario tiver permissão para editar o comentário
+  // se o usuário tiver permissão para editar o comentário
   if (reviewStatus === "edit")
     return (
-      <div>
-        <div className="ml-4 mt-5 flex items-center gap-3">
+      <div className="mt-6">
+        <div className="flex items-center gap-3">
           <button
-            className="bg-pink-600 text-white px-4 py-3 font-semibold rounded-lg hover:bg-pink-700"
-            onClick={() => {
-              if (!commentMenu) {
-                setCommentMenu(true);
-              } else {
-                setCommentMenu(false);
-              }
-            }}
+            type="button"
+            className="cursor-pointer rounded-lg bg-pink-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-pink-700"
+            onClick={() => setCommentMenu(!commentMenu)}
           >
-            Editar comentário
+            {commentMenu ? "Fechar" : "Editar comentário"}
           </button>
           {existingReview && <DeleteButton reviewId={existingReview.id} />}
         </div>
         {commentMenu && (
-          <div>
+          <div className="mt-4">
             <CommentBody existingReview={existingReview} />
           </div>
         )}
