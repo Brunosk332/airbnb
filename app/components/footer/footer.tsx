@@ -17,9 +17,9 @@ const columns = [
     {
       title: "Hospedagem",
       links: [
-        "Anuncie seu espaço no Airbnb",
-        "Anuncie sua experiência no Airbnb",
-        "Anuncie seu serviço no Airbnb",
+        "Anuncie seu espaço no Earthbnb",
+        "Anuncie sua experiência no Earthbnb",
+        "Anuncie seu serviço no Earthbnb",
         "AirCover para anfitriões",
         "Recursos para anfitriões",
         "Fórum da comunidade",
@@ -30,13 +30,13 @@ const columns = [
       ],
     },
     {
-      title: "Airbnb",
+      title: "Earthbnb",
       links: [
-        "Airbnb 2026 - edição de maio",
+        "Earthbnb 2026 - edição de maio",
         "Newsroom",
         "Carreiras",
         "Investidores",
-        "Locais emergenciais Airbnb.org",
+        "Locais emergenciais Earthbnb.org",
       ],
     },
   ];
@@ -61,7 +61,7 @@ const columns = [
         <div className="border-t">
           <div className="max-w-6xl mx-auto px-4 py-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-sm text-neutral-600">
             <p>
-              © 2026 Airbnb, Inc. · Privacidade · Termos · Informações da empresa
+              © 2026 Earthbnb · Projeto em fins comerciais · Privacidade · Termos
             </p>
             <div className="flex items-center gap-6">
               <span className="flex items-center gap-1">Português (BR)</span>

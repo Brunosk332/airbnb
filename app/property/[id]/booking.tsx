@@ -43,11 +43,11 @@ export default function Booking({ property }: BookingProps) {
           <p className="text-sm text-neutral-500 hover:cursor-pointer" onClick={() => setGuestsMenu(!guestsMenu)}>
             {guests} Hóspedes(s)
           </p>
-        </div>a
+        </div>
       </div>
       <button
         onClick={handleBooking}
-        className="w-full bg-pink-600 text-white rounded-lg py-3 mt-4 font-semibold hover:bg-pink-700 
+        className="w-full bg-green-600 text-white rounded-lg py-3 mt-4 font-semibold hover:bg-green-700 
                     transition-colors"
       >
         Reservar
@@ -92,7 +92,7 @@ focus:border-neutral-400 focus:outline-none text-5xl"
             </div>
             <button
               type="submit"
-              className="bg-linear-to-r from-red-500 via-rose-500 to-pink-600 text-white font-semibold py-3 px-6 
+              className="bg-linear-to-r from-emerald-500 via-green-600 to-emerald-700 text-white font-semibold py-3 px-6 
 rounded-xl w-full mt-3"
               onClick={() => setGuestsMenu(false)}
             >

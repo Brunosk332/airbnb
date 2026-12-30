@@ -57,20 +57,24 @@ export default function ReviewsBody() {
   // se der erro ao buscar reviews
   if (error) {
     return (
-      <p className="text-neutral-500">Erro ao carregar. Tente novamente.</p>
+      <p className="mt-6 mb-20 text-neutral-500">
+        Erro ao carregar. Tente novamente.
+      </p>
     );
   }
   // se estiver buscando reviews
   if (loading) {
-    return <p className="text-neutral-500">Carregando...</p>;
+    return <p className="mt-6 mb-20 text-neutral-500">Carregando...</p>;
   }
   // se não tiver reviews
   if (sorted.length === 0) {
-    return <p className="text-neutral-500">Nenhuma avaliação ainda.</p>;
+    return (
+      <p className="mt-6 mb-20 text-neutral-500">Nenhuma avaliação ainda.</p>
+    );
   }
   // JSX
   return (
-    <div className="mb-50">
+    <div className="mb-20">
       <div className="mt-10 flex flex-col gap-6 md:flex-row md:items-center">
         <div className="flex flex-col items-center md:min-w-40">
           <p className="text-5xl font-bold text-neutral-900">
@@ -118,6 +122,8 @@ export default function ReviewsBody() {
                 <Image
                   src={r.avatar_url}
                   alt={r.name}
+                  width={150}
+                  height={150}
                   className="h-10 w-10 rounded-full object-cover"
                 />
               ) : (
@@ -169,7 +175,7 @@ export default function ReviewsBody() {
         <button
           type="button"
           onClick={() => setVisible((v) => v + 12)}
-          className="mt-8 rounded-lg border border-neutral-900 px-6 py-3 font-semibold text-neutral-900 transition hover:bg-neutral-100"
+          className="mt-8 cursor-pointer rounded-lg border border-neutral-900 px-6 py-3 font-semibold text-neutral-900 transition hover:bg-neutral-100"
         >
           Ver mais
         </button>

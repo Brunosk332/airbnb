@@ -19,7 +19,7 @@ export function SearchBar() {
   <span className="text-base text-gray-500">Hóspedes?</span>
 </div>
 
-<button className="flex items-center justify-center w-14 h-14 bg-red-500 rounded-full hover:bg-red-600 transition -ml-14">
+<button className="flex items-center justify-center w-14 h-14 bg-green-600 rounded-full hover:bg-green-700 transition -ml-14">
   <svg
     xmlns="http://www.w3.org/2000/svg"
     className="w-5 h-5 text-white"

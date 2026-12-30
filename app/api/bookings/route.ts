@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import pool from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { DatabaseError } from "pg";
-import { TomorrowInBrasiliaFormatted, } from "@/lib/dates";
+import { TomorrowInBrasiliaFormatted } from "@/lib/dates";
 // API
 export async function POST(request: Request) {
   try {
@@ -15,42 +15,39 @@ export async function POST(request: Request) {
       );
     }
     // pega os dados do corpo da requisição
-    const {
-      property_id,
-      check_in,
-      check_out,
-      paymentMethod,
-      guests,
-    } = await request.json().catch(() => null);
-    
+    const { property_id, check_in, check_out, paymentMethod, guests } =
+      await request.json().catch(() => null);
+
     //transforma a const guest  em um numero
     const guestsNumber = Number(guests);
     // verifica se os campos obrigatórios não estão vazios
-    
-    if (
-      !property_id ||
-      !check_in ||
-      !check_out ||
-      !paymentMethod ||
-      !guests
-    ) {
+
+    if (!property_id || !check_in || !check_out || !paymentMethod || !guests) {
       return NextResponse.json(
         { error: "Campos obrigatórios não preenchidos" },
         { status: 400 },
       );
     }
-    
+
     // esta api não tem pagamento implementado então não é necessário preencher os dados de pix ou cartao com algo real
 
-    // verifica se a propriedade existe no banco de dados puxando o id do host e o preço por noite da propriedade
+    // verifica se a propriedade existe no banco de dados puxando o id do host, preço por noite, máximo de hóspedes e status
     const verifyProperty = await pool.query(
-      "SELECT host_id, price_per_night, max_guests FROM airbnb.properties WHERE id = $1",
+      "SELECT host_id, price_per_night, max_guests, status FROM airbnb.properties WHERE id = $1",
       [property_id],
     );
     if (verifyProperty.rows.length === 0) {
       return NextResponse.json(
         { error: "Propriedade não encontrada" },
         { status: 404 },
+      );
+    }
+
+    // garante que propriedades inativas/pausadas não possam ser reservadas
+    if (verifyProperty.rows[0].status !== "active") {
+      return NextResponse.json(
+        { error: "Este anúncio está pausado e não aceita reservas" },
+        { status: 403 },
       );
     }
 
@@ -118,8 +115,8 @@ export async function POST(request: Request) {
     // verifica o preço por noite da propriedade no banco de dados
     const pricePerNight = Number(verifyProperty.rows[0].price_per_night);
     // converte a data para dias
-    const checkInDate = new Date(check_in)
-    const checkOutDate = new Date(check_out)
+    const checkInDate = new Date(check_in);
+    const checkOutDate = new Date(check_out);
     const nights =
       (checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 60 * 60 * 24);
     let total_price = 0;
@@ -129,7 +126,6 @@ export async function POST(request: Request) {
     } else if (paymentMethod === "card") {
       total_price = Math.round(pricePerNight * nights * 1.108);
     } else {
-
       return NextResponse.json(
         { error: "Método de pagamento inválido" },
         { status: 400 },
@@ -162,7 +158,7 @@ export async function POST(request: Request) {
         guestsNumber,
         user.user_id,
         paymentMethod,
-        "confirmed",
+        "confirmed", 
       ],
     );
 

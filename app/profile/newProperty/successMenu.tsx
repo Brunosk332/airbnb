@@ -31,14 +31,14 @@ export default function SuccessMenu({ closeMenu, setTab }: Props) {
         <button
           type="button"
           onClick={closeMenu}
-          className="mt-8 w-full cursor-pointer rounded-lg bg-pink-600 px-4 py-3 font-semibold text-white transition hover:bg-neutral-700"
+          className="mt-8 w-full cursor-pointer rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-neutral-700"
         >
           Voltar
         </button>
         <button
           type="button"
           onClick={() => {closeMenu(); setTab("reviews")}}
-          className="mt-8 w-full cursor-pointer rounded-lg bg-pink-600 px-4 py-3 font-semibold text-white 
+          className="mt-8 w-full cursor-pointer rounded-lg bg-green-600 px-4 py-3 font-semibold text-white 
 transition hover:bg-neutral-700"
         >
           Ver propriedades

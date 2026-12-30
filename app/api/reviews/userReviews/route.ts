@@ -30,13 +30,6 @@ export async function GET() {
             WHERE r.user_id = $1`,
       [user.user_id],
     );
-    // se não tiverem avaliações retorna sucesso, sem avaliações
-    if (!reviews.rows.length) {
-      return NextResponse.json(
-        { message: "Você não tem nenhuma avaliação ainda" },
-        { status: 200 },
-      );
-    }
     return NextResponse.json(reviews.rows, { status: 200 });
   } catch (error) {
     console.error(error);

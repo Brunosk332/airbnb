@@ -2,19 +2,21 @@ import {
   updateProfileDescription,
   updateProfilePicture,
 } from "@/lib/apiProfile";
-import type { User } from "../context/AuthContext";
+import type { User } from "../../context/AuthContext";
 import { useEffect, useState, useRef } from "react";
 import { resizeAvatar } from "@/lib/resizeImagesClient";
 import Image from "next/image";
 import ProfileSuccessMenu from "./aboutMeSuccessMenu";
+import Grid from "@/app/components/home-list/grid";
+import { getSimplifiedUserProperties } from "@/lib/apiProperties";
 // types
 interface Props {
   user: User;
   initial: string;
+  onNewProperty: () => void;
 }
 // página principal do perfil
-export default function AboutMe({ user, initial }: Props) {
-  // inicial do nome do usuário
+export default function AboutMe({ user, initial, onNewProperty }: Props) {
   // hooks
   const [description, setDescription] = useState("");
   const [error, setError] = useState("");
@@ -27,6 +29,9 @@ export default function AboutMe({ user, initial }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const submittingRef = useRef(false);
   const [processing, setProcessing] = useState(false);
+  const [properties, setProperties] = useState<
+    React.ComponentProps<typeof Grid>["properties"]
+  >([]);
 
   // se a descrição do usuário  for muito grande ela será colocada embaixo do cartão do perfil
   const longDescription =
@@ -34,6 +39,22 @@ export default function AboutMe({ user, initial }: Props) {
     ((user.description?.length ?? 0) > 300 ||
       (user.description?.split("\n").length ?? 0) > 6);
   // roda automaticamente para limpar o preview da foto caso o usuário envie uma foto e vá para outra página sem clicar em cancelar ou enviar
+  useEffect(() => {
+    async function loadProperties() {
+      try {
+        const res = await getSimplifiedUserProperties();
+        if (!res.success) {
+          setError("Erro ao buscar propriedades");
+          return;
+        }
+        setProperties(res.data);
+        return;
+      } catch {
+        setError("Erro ao buscar propriedades");
+      }
+    }
+    loadProperties();
+  }, []);
   useEffect(() => {
     return () => {
       if (preview) URL.revokeObjectURL(preview);
@@ -144,7 +165,7 @@ export default function AboutMe({ user, initial }: Props) {
       submittingRef.current = false;
     }
   }
-// JSX
+  // JSX
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -260,7 +281,7 @@ export default function AboutMe({ user, initial }: Props) {
                 <button
                   onClick={saveHandler}
                   disabled={saving || processing}
-                  className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors disabled:opacity-60"
+                  className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
                 >
                   {processing
                     ? "Carregando imagem..."
@@ -281,13 +302,13 @@ export default function AboutMe({ user, initial }: Props) {
             <>
               <h3 className="text-xl font-bold mb-2">Preencha seu perfil</h3>
               <p className="text-neutral-600 mb-4">
-                O perfil do Airbnb é uma parte importante do processo de
+                O perfil do Earthbnb é uma parte importante do processo de
                 reserva. Complete o seu para ajudar outros anfitriões e hóspedes
                 a conhecer você melhor.
               </p>
               <button
                 onClick={startEditing}
-                className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors"
+                className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors"
               >
                 Comece já
               </button>
@@ -302,7 +323,28 @@ export default function AboutMe({ user, initial }: Props) {
           )}
         </div>
       </div>
+      <h2 className="text-2xl font-semibold my-8">Minhas propriedades</h2>
 
+      {properties.length > 0 ? (
+        <Grid properties={properties} className="grid-cols-2 lg:grid-cols-3" />
+      ) : (
+        <div className="flex flex-col items-center text-center max-w-sm mx-auto mt-12">
+          <h3 className="text-xl font-bold mb-2">
+            Anuncie seu primeiro espaço
+          </h3>
+          <p className="text-neutral-600 mb-6">
+            Publique sua propriedade com fotos, preço e comodidades para começar
+            a receber hóspedes.
+          </p>
+          <button
+            type="button"
+            onClick={onNewProperty}
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700"
+          >
+            Publicar propriedade
+          </button>
+        </div>
+      )}
       <hr className="my-8" />
       {successMenu && <ProfileSuccessMenu />}
     </div>

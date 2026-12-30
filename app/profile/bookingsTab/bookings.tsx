@@ -1,6 +1,7 @@
 import { currentBookings } from "@/lib/apiBooking";
 import Image from "next/image";
 import { useState, useEffect } from "react";
+import CancelBookingMenu from "./cancelMenu";
 //  types
 interface Booking {
   id: number;
@@ -21,6 +22,7 @@ export default function Bookings() {
   // hooks
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [loading, setLoading] = useState(true);
+  const [cancelMenu, setCancelMenu] = useState<number | null>(null);
   //  fetch que retorna as viagens atuais
   useEffect(() => {
     async function fetchBookings() {
@@ -38,7 +40,7 @@ export default function Bookings() {
   if (loading) {
     return <div>Carregando...</div>;
   }
-  // se não tiver reservas, exibe que não foram feito reservas ainda
+  // se não tiver reservas, exibe que ainda não foram feitas reservas
   if (bookings.length === 0) {
     return (
       <div>
@@ -59,7 +61,7 @@ export default function Bookings() {
             visitar.
           </p>
           <button
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 
 transition-colors"
           >
             Comece já
@@ -71,8 +73,10 @@ transition-colors"
   // se tiver reservas, exibe as viagens atuais
   return (
     <div>
+      {cancelMenu && ( // caixa de confirmação para cancelar a reserva
+        <CancelBookingMenu bookingId={cancelMenu} closeMenu={() => setCancelMenu(null)}/>
+      )}
       <h1 className="text-2xl font-semibold mb-6">Viagens</h1>
-
       {bookings.map((booking: Booking) => (
         <div
           key={booking.id}
@@ -103,11 +107,20 @@ transition-colors"
             <p className="text-neutral-600">Hóspedes: {booking.guests}</p>
           </div>
 
-          {/* preço, pagamento  e id*/}
+          {/* preço, pagamento, id e botão de cancelar */}
           <div className="flex flex-col gap-1">
             <p className="font-semibold">R$ {booking.total_price}</p>
-            <p className="text-neutral-600">{booking.payment_method}</p>
+            <p className="text-neutral-600">
+              {booking.payment_method === "card" ? "Cartão de crédito" : "Pix"}
+            </p>
             <p className="text-neutral-600">ID: {booking.property_id}</p>
+            <button
+              className="bg-green-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-green-700 
+transition-colors"
+              onClick={() => setCancelMenu(booking.id )}
+            >
+              Cancelar
+            </button>{" "}
           </div>
         </div>
       ))}

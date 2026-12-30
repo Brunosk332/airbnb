@@ -3,7 +3,7 @@ import pool from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { cookies } from "next/headers";
 // API
-export async function POST() {
+export async function DELETE() {
   try {
     // pega o cookie da sessão do usuário
     const user = await getSessionUser();
@@ -15,8 +15,8 @@ export async function POST() {
     }
     // deleta o cookie da sessão
     await pool.query(
-      "DELETE FROM airbnb.sessions WHERE session_token = $1",
-      [user.session_token],
+      "DELETE FROM airbnb.sessions WHERE id = $1",
+      [user.id],
     );
 
     // apaga o cookie do navegador

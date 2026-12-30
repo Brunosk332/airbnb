@@ -20,10 +20,10 @@ export function LanguageMenu() {
 
     return (
         <div ref={menuRef} className="relative flex items-center">
-            <button onClick={() => setLanguageMenuOpen(!MenuOpen)} className="hover:bg-gray-100 flex items-center justify-center gap-3 bg-gray-200 w-10 h-10 rounded-full">
+            <button onClick={() => setLanguageMenuOpen(!MenuOpen)} className="hover:bg-gray-300 transition flex items-center justify-center bg-gray-200 w-10 h-10 rounded-full">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="w-10 h-5 text-gray-900"
+                    className="w-5 h-5 text-gray-900"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"

@@ -18,20 +18,28 @@ export default async function PropertyDetails({
   if (!res.success) {
     return <div className="p-8">Propriedade não encontrada</div>;
   }
-  const property = res.data
+  const property = res.data;
+  const isPaused = property.status === "inactive";
 // imagens da propriedade
-  const gallery = property.images ?? [
-    property.imageUrl, 
-    property.imageUrl, 
-    property.imageUrl,
-    property.imageUrl,
-    property.imageUrl, 
-  ];
-
+  const gallery: string[] = property.images?.map(
+  (img: { url: string; category: string }) => img.url
+) ?? [
+  property.imageUrl,
+  property.imageUrl,
+  property.imageUrl,
+  property.imageUrl,
+  property.imageUrl,
+];
+const initial = property.name?.trim()?.charAt(0)?.toUpperCase() || "?";
   return (
     <div className="min-h-screen w-full bg-white">
       <div className="bg-white max-w-300 mx-auto">
         <Header />
+        {isPaused && (
+          <div className="mb-4 rounded-xl bg-neutral-900 px-6 py-3 text-center text-sm font-semibold text-white">
+            Anúncio pausado
+          </div>
+        )}
         {/* Título e ações */}
         <div className="flex justify-between items-center mb-4">
           <h1 className="text-2xl font-semibold">{property.type}</h1>
@@ -61,20 +69,32 @@ export default async function PropertyDetails({
               {property.location}
             </h2>
             <p className="text-neutral-600 mt-1">
-              {property. guests ?? 2} hóspedes · {property.bedrooms ?? 1} quarto
-              {(property.bedrooms ?? 1) > 1 ? "s" : ""} · {property.beds ?? 1}{" "}
-              camas · {property.bathrooms ?? 1} banheiro
+              {property.guests} hóspedes · {property.bedrooms} quarto
+              {(property.bedrooms) > 1 ? "s" : ""} · {property.beds}{" "}
+              camas · {property.bathrooms} banheiro
             </p>
             <hr className="my-6" />
 
             <div className="flex items-center gap-3 text-neutral-600">
-              <div className="w-12 h-12 rounded-full bg-neutral-200" />
+              {property.avatar_url ? (
+                <Image
+                  src={property.avatar_url}
+                  alt={`Foto de ${property.name ?? "Anfitrião"}`}
+                  width={100}
+                  height={100}
+                  className="w-15 h-15 rounded-full object-cover bg-neutral-200"
+                />
+              ) : (
+                <div className="flex w-15 h-15 items-center justify-center rounded-full bg-neutral-200 text-xl font-semibold text-neutral-700">
+                  {initial}
+                </div>
+              )}
               <div>
                 <p className="font-medium">
-                  Anfitriã(o): {property.hostName ?? "Anfitrião"}
+                  Anfitriã(o): {property.name ?? "Anfitrião"}
                 </p>
-                {property.isSuperhost && (
-                  <p className="text-sm text-neutral-500">Superhost</p>
+                {property.ishost && (
+                  <p className="text-sm text-neutral-500">host</p>
                 )}
               </div>
             </div>
@@ -120,12 +140,20 @@ export default async function PropertyDetails({
                   R$ {Number(property.price_per_night)}
                 </span>
               </p>
-<BookingDatesProvider>
-  <Booking property={property} />
-</BookingDatesProvider>
-              <p className="text-center text-sm text-neutral-500 mt-2">
-                Você ainda não será cobrado
-              </p>
+              {isPaused ? (
+                <p className="mt-4 rounded-lg bg-neutral-900 px-4 py-3 text-center text-sm font-semibold text-white">
+                  Anúncio pausado
+                </p>
+              ) : (
+                <>
+                  <BookingDatesProvider>
+                    <Booking property={property} />
+                  </BookingDatesProvider>
+                  <p className="text-center text-sm text-neutral-500 mt-2">
+                    Você ainda não será cobrado
+                  </p>
+                </>
+              )}
             </div>
           </div>
         </div>

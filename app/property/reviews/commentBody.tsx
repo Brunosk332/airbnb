@@ -49,7 +49,7 @@ export default function CommentBody({ existingReview }: Props) {
         className="mt-4 flex flex-col gap-5 rounded-2xl bg-neutral-100 p-6"
       >
         <fieldset>
-          <span className="mb-2 font-semibold text-neutral-900">
+          <span className="mb-2 block font-semibold text-neutral-900">
             O que você achou?
           </span>
 
@@ -87,7 +87,7 @@ export default function CommentBody({ existingReview }: Props) {
               </Fragment>
             ))}
           </div>
-          <p>Nota selecionada: {stars}</p>
+          <p className="mt-2 text-sm text-neutral-600">Nota selecionada: {stars}</p>
         </fieldset>
         <div className="flex flex-col gap-2">
           <label htmlFor="review" className="font-semibold text-neutral-900">
@@ -113,13 +113,11 @@ export default function CommentBody({ existingReview }: Props) {
         <button
           disabled={loading}
           type="submit"
-          className="self-end rounded-lg bg-linear-to-r from-rose-500 to-pink-600 px-6 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500"
+          className="cursor-pointer self-end rounded-lg bg-linear-to-r from-emerald-500 to-green-600 px-6 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:opacity-60"
         >
           {loading ? "Enviando..." : isEditing ? "Salvar alterações" : "Enviar"}
         </button>
       </form>
-
-      <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3"></div>
     </div>
   );
 }

@@ -3,12 +3,13 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useAuth, type User } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
-import Bookings from "./bookings";
+import Bookings from "./bookingsTab/bookings";
 import PropertyBody from "./newProperty/propertyBody";
-import Reviews from "./reviewsTab";
-import MyProperties from "./properties";
+import Reviews from "./reviewsTab/reviewsTab";
+import MyProperties from "./propertiesTab/properties";
 import { getNextTab, setNextTab } from "./nextTab";
-import AboutMe from "./aboutMe";
+import AboutMe from "./aboutMeTab/aboutMe";
+import Guests from "./guestsTab/guestsTab";
 
 // types
 export type Tab =
@@ -18,12 +19,15 @@ export type Tab =
   | "connections"
   | "newProperty"
   | "reviews"
-  | "properties";
+  | "properties"
+  | "guests";
 
 // page
 export default function ProfileTabs() {
   // useState que define as abas, a aba que abrirá automaticamente será a que está em getNextTab, e se não tiver nada nela, abre a aba do perfil
-  const [activeTab, setActiveTab] = useState<Tab>(() => getNextTab() ?? "aboutMe");
+  const [activeTab, setActiveTab] = useState<Tab>(
+    () => getNextTab() ?? "aboutMe",
+  );
   const { user } = useAuth();
   //inicial do nome do usuário
   const initial = user?.name?.charAt(0).toUpperCase() ?? "?";
@@ -36,6 +40,7 @@ export default function ProfileTabs() {
     { id: "properties", label: "Minhas Propriedades", icon: "🏠" },
     { id: "newProperty", label: "Nova propriedade", icon: "➕" },
     { id: "reviews", label: "Avaliações", icon: "⭐" },
+    { id: "guests", label: "Hóspedes", icon: "🛎️" },
   ];
   useEffect(() => {
     setNextTab(null);
@@ -51,12 +56,12 @@ export default function ProfileTabs() {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium ${
+              className={`flex items-center gap-3 px-4 py-3 rounded-xl text-left font-medium cursor-pointer ${
                 activeTab === tab.id ? "bg-neutral-100" : "hover:bg-neutral-50"
               }`}
             >
               {tab.id === "aboutMe" ? (
-                <span className="w-8 h-8 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center font-semibold">
+                <span className="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-semibold">
                   {initial}
                 </span>
               ) : (
@@ -71,28 +76,47 @@ export default function ProfileTabs() {
       {/* Conteúdo */}
       <div>
         {activeTab === "aboutMe" && (
-          <AboutMeTab initial={initial} user={user} />
+          <AboutMeTab
+            initial={initial}
+            user={user}
+            setActiveTab={setActiveTab}
+          />
         )}
         {activeTab === "bookings" && <BookingsTab />}
         {activeTab === "pastBookings" && <PastBookingsTab />}
         {activeTab === "connections" && <ConectionsTab />}
-        {activeTab === "properties" && <PropertiesTab setActiveTab={setActiveTab} />}
+        {activeTab === "properties" && (
+          <PropertiesTab setActiveTab={setActiveTab} />
+        )}
         {activeTab === "newProperty" && (
           <NewPropertyTab setActiveTab={setActiveTab} />
         )}
         {activeTab === "reviews" && <ReviewsTab />}
+        {activeTab === "guests" && <GuestsTab />}
       </div>
     </div>
   );
 }
 // perfil do usuário
-function AboutMeTab({ initial, user }: { initial: string; user: User | null }) {
-  if (!user){
+function AboutMeTab({
+  initial,
+  user,
+  setActiveTab,
+}: {
+  initial: string;
+  user: User | null;
+  setActiveTab: (tab: Tab) => void;
+}) {
+  if (!user) {
     return <div>Usuário não encontrado.</div>;
   }
   return (
     <div>
-<AboutMe user={user} initial={initial}/>
+      <AboutMe
+        user={user}
+        initial={initial}
+        onNewProperty={() => setActiveTab("newProperty")}
+      />
     </div>
   );
 }
@@ -123,7 +147,7 @@ function ConectionsTab() {
           você encontra os perfis de outros hóspedes aqui.{" "}
           <span className="underline cursor-pointer">Saiba mais</span>
         </p>
-        <button className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors">
+        <button className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors">
           Reservar uma viagem
         </button>
       </div>
@@ -152,6 +176,13 @@ function ReviewsTab() {
   return (
     <div>
       <Reviews />
+    </div>
+  );
+}
+function GuestsTab() {
+  return (
+    <div>
+      <Guests />
     </div>
   );
 }

@@ -58,7 +58,7 @@ export default function PastBookings() {
             visitar.
           </p>
           <button
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 
 transition-colors"
           >
             Comece já
@@ -105,7 +105,11 @@ transition-colors"
       {/* preço, pagamento  e id*/}
       <div className="flex flex-col gap-1">
         <p className="font-semibold">R$ {booking.total_price}</p>
-        <p className="text-neutral-600">{booking.payment_method}</p>
+        <p className="text-neutral-600">
+          {booking.payment_method === "card"
+            ? "Cartão de crédito"
+            : "Pix"}
+        </p>
         <p className="text-neutral-600">ID: {booking.property_id}</p>
       </div>
     </div>

@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     const livingRoomImage = formData.get("LivingRoomImage") as File | null;
     const exteriorImage = formData.get("ExteriorImage") as File | null;
     // const para definir as imagens que não são obrigatórias
-    const OPTIONAL = new Set<string>(["kitchen", "livingRoom"]);
+    const OPTIONAL = new Set<string>(["kitchen", "living_room"]);
     if (
       !type?.trim() ||
       !location?.trim() ||

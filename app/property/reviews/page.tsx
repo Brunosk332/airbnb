@@ -4,14 +4,15 @@ import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import { getReviews } from "@/lib/apiReviews";
 import ReviewsBody from "./reviewsBody";
+import DeleteButton from "@/app/profile/reviewsTab/deleteButton";
 // page
 export default function ReviewPage() {
   //hooks
   const [loading, setLoading] = useState(true);
   const [reviewStatus, setReviewStatus] = useState("");
-  const [commentMenu, setCommentMenu] = useState(false);
+  const [commentMenu, setCommentMenu] = useState<true | false>(false);
   const [existingReview, setExistingReview] = useState<
-    { stars: number; comment: string } | undefined
+    { id: number; stars: number; comment: string } | undefined
   >();
   const property = useParams<{ id: string }>();
   const propertyId = property.id;
@@ -27,7 +28,8 @@ export default function ReviewPage() {
         // permite o usuario editar seu comentario
       } else if (status === 200) {
         setExistingReview({
-          stars: Number(data.review.rating),
+          id: Number(data?.review.id),
+          stars: Number(data?.review.rating),
           comment: data.review.comment,
         });
         setReviewStatus("edit");
@@ -49,53 +51,47 @@ export default function ReviewPage() {
   // se não puder comentar exibe somente avaliações
   if (reviewStatus === "unavailable" || reviewStatus === "error")
     return (
-      <div>
-        {" "}
+      <div className="mt-6">
         <ReviewsBody />
       </div>
     );
   // se o usuário tiver permissão para comentar
   if (reviewStatus === "comment")
     return (
-      <div>
-        <button
-          className="ml-4 mt-5 bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-600"
-          onClick={() => {
-            if (!commentMenu) {
-              setCommentMenu(true);
-            } else {
-              setCommentMenu(false);
-            }
-          }}
-        >
-          Comentar
-        </button>
+      <div className="mt-6">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-green-700"
+            onClick={() => setCommentMenu(!commentMenu)}
+          >
+            {commentMenu ? "Fechar" : "Comentar"}
+          </button>
+        </div>
         {commentMenu && (
-          <div>
+          <div className="mt-4">
             <CommentBody existingReview={existingReview} />
           </div>
         )}
         <ReviewsBody />
       </div>
     );
-  // se o usuáario tiver permissão para editar o comentário
+  // se o usuário tiver permissão para editar o comentário
   if (reviewStatus === "edit")
     return (
-      <div>
-        <button
-          className="ml-4 mt-5 bg-pink-600 text-white px-4 py-2 rounded-md hover:bg-pink-600"
-          onClick={() => {
-            if (!commentMenu) {
-              setCommentMenu(true);
-            } else {
-              setCommentMenu(false);
-            }
-          }}
-        >
-          Editar comentário
-        </button>
+      <div className="mt-6">
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            className="cursor-pointer rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-green-700"
+            onClick={() => setCommentMenu(!commentMenu)}
+          >
+            {commentMenu ? "Fechar" : "Editar comentário"}
+          </button>
+          {existingReview && <DeleteButton reviewId={existingReview.id} />}
+        </div>
         {commentMenu && (
-          <div>
+          <div className="mt-4">
             <CommentBody existingReview={existingReview} />
           </div>
         )}
