@@ -62,7 +62,7 @@ export default function ReviewPage() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-pink-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-pink-700"
+            className="cursor-pointer rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-green-700"
             onClick={() => setCommentMenu(!commentMenu)}
           >
             {commentMenu ? "Fechar" : "Comentar"}
@@ -83,7 +83,7 @@ export default function ReviewPage() {
         <div className="flex items-center gap-3">
           <button
             type="button"
-            className="cursor-pointer rounded-lg bg-pink-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-pink-700"
+            className="cursor-pointer rounded-lg bg-green-600 px-5 py-3 font-semibold text-white transition-colors hover:bg-green-700"
             onClick={() => setCommentMenu(!commentMenu)}
           >
             {commentMenu ? "Fechar" : "Editar comentário"}

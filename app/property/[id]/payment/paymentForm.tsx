@@ -338,7 +338,7 @@ export default function PaymentForm({
               checkOut={checkOut}
             />
             <button
-              className="bg-linear-to-r from-red-500 via-rose-500 to-pink-600 text-white font-semibold py-3 px-6 
+              className="bg-linear-to-r from-emerald-500 via-green-600 to-emerald-700 text-white font-semibold py-3 px-6 
 rounded-xl w-full mt-3"
               onClick={() => setDatePickerMenu(false)}
             >
@@ -387,7 +387,7 @@ focus:border-neutral-400 focus:outline-none text-5xl"
             </div>
             <button
               type="submit"
-              className="bg-linear-to-r from-red-500 via-rose-500 to-pink-600 text-white font-semibold py-3 px-6 rounded-xl w-full mt-3"
+              className="bg-linear-to-r from-emerald-500 via-green-600 to-emerald-700 text-white font-semibold py-3 px-6 rounded-xl w-full mt-3"
               onClick={() => setGuestsMenu(false)}
             >
               Adicionar

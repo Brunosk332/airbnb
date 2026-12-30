@@ -54,14 +54,14 @@ export default function SuccessPage({
 
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
           <section className="rounded-xl border p-6">
-            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-rose-50">
+            <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-50">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 width="34"
                 height="34"
                 viewBox="0 0 24 24"
                 fill="none"
-                stroke="#FF385C"
+                stroke="#16a34a"
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -83,7 +83,7 @@ export default function SuccessPage({
               <Link
                 href="/profile"
                 onClick={() => setNextTab("bookings")}
-                className="block w-full rounded-lg bg-[#FF385C] px-6 py-3 text-center font-medium text-white transition hover:bg-[#e31c5f]"
+                className="block w-full rounded-lg bg-green-600 px-6 py-3 text-center font-medium text-white transition hover:bg-green-700"
               >
                 Ver minhas reservas
               </Link>

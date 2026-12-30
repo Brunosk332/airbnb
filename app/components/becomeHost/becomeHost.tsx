@@ -80,7 +80,7 @@ export default function BecomeHost({ closeMenu }: Props) {
             type="submit"
             disabled={loading}
             onClick={BecomeHostHandler}
-            className="flex-1 cursor-pointer rounded-lg bg-pink-600 px-4 py-3 font-semibold text-white transition hover:bg-neutral-700"
+            className="flex-1 cursor-pointer rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-neutral-700"
           >
             {loading ? "Verificando..." : "Tornar-se host"}
           </button>
@@ -121,7 +121,7 @@ export default function BecomeHost({ closeMenu }: Props) {
               <button
                 type="button"
                 onClick={closeMenu}
-                className="mt-8 w-full cursor-pointer rounded-lg bg-pink-600 px-4 py-3 font-semibold text-white transition hover:bg-neutral-700"
+                className="mt-8 w-full cursor-pointer rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-neutral-700"
               >
                 Começar
               </button>

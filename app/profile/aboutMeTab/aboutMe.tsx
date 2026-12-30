@@ -281,7 +281,7 @@ export default function AboutMe({ user, initial, onNewProperty }: Props) {
                 <button
                   onClick={saveHandler}
                   disabled={saving || processing}
-                  className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors disabled:opacity-60"
+                  className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors disabled:opacity-60"
                 >
                   {processing
                     ? "Carregando imagem..."
@@ -302,13 +302,13 @@ export default function AboutMe({ user, initial, onNewProperty }: Props) {
             <>
               <h3 className="text-xl font-bold mb-2">Preencha seu perfil</h3>
               <p className="text-neutral-600 mb-4">
-                O perfil do Airbnb é uma parte importante do processo de
+                O perfil do Earthbnb é uma parte importante do processo de
                 reserva. Complete o seu para ajudar outros anfitriões e hóspedes
                 a conhecer você melhor.
               </p>
               <button
                 onClick={startEditing}
-                className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors"
+                className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors"
               >
                 Comece já
               </button>
@@ -339,7 +339,7 @@ export default function AboutMe({ user, initial, onNewProperty }: Props) {
           <button
             type="button"
             onClick={onNewProperty}
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700"
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700"
           >
             Publicar propriedade
           </button>

@@ -58,7 +58,7 @@ export default function PastBookings() {
             visitar.
           </p>
           <button
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 
 transition-colors"
           >
             Comece já

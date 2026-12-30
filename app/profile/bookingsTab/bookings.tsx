@@ -61,7 +61,7 @@ export default function Bookings() {
             visitar.
           </p>
           <button
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 
 transition-colors"
           >
             Comece já
@@ -115,7 +115,7 @@ transition-colors"
             </p>
             <p className="text-neutral-600">ID: {booking.property_id}</p>
             <button
-              className="bg-pink-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-pink-700 
+              className="bg-green-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-green-700 
 transition-colors"
               onClick={() => setCancelMenu(booking.id )}
             >

@@ -75,7 +75,11 @@ export function MenuButton() {
       </button>
       {MenuOpen && (
         <div className="bg-white rounded-lg shadow-md absolute top-20 right-8 z-999 w-66 p-2 text-sm text-gray-900">
-          <button className="w-full text-left px-6 py-1.5 hover:bg-gray-100 flex items-center gap-3">
+          <Link
+            href="/contact"
+            onClick={() => setMenuOpen(false)}
+            className="w-full text-left px-6 py-1.5 hover:bg-gray-100 flex items-center gap-3"
+          >
             <svg
               xmlns="http://www.w3.org/2000/svg"
               className="w-5 h-5 text-gray-800"
@@ -94,7 +98,7 @@ export function MenuButton() {
             <span className="font-semibold text-stone-700">
               Central de Ajuda
             </span>
-          </button>
+          </Link>
           <hr className="mx-4 border-stone-400 my-3" />
 
           {/* MENU TORNAR-SE Host, só aparece quando o usuário não for um host*/}

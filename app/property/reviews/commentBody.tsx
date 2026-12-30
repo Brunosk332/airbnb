@@ -113,7 +113,7 @@ export default function CommentBody({ existingReview }: Props) {
         <button
           disabled={loading}
           type="submit"
-          className="cursor-pointer self-end rounded-lg bg-linear-to-r from-rose-500 to-pink-600 px-6 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-500 disabled:opacity-60"
+          className="cursor-pointer self-end rounded-lg bg-linear-to-r from-emerald-500 to-green-600 px-6 py-3 font-semibold text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 disabled:opacity-60"
         >
           {loading ? "Enviando..." : isEditing ? "Salvar alterações" : "Enviar"}
         </button>

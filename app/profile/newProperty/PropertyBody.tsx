@@ -168,7 +168,7 @@ export default function PropertyBody({tab}: Props) {
         <button
           type="button"
           onClick={() => setBecomeHost(true)}
-          className="mt-8 rounded-lg bg-pink-600 px-6 py-3 font-semibold text-white"
+          className="mt-8 rounded-lg bg-green-600 px-6 py-3 font-semibold text-white"
         >
           Quero ser host
         </button>

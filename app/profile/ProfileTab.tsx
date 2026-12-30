@@ -61,7 +61,7 @@ export default function ProfileTabs() {
               }`}
             >
               {tab.id === "aboutMe" ? (
-                <span className="w-8 h-8 rounded-full bg-pink-100 text-pink-700 flex items-center justify-center font-semibold">
+                <span className="w-8 h-8 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-semibold">
                   {initial}
                 </span>
               ) : (
@@ -147,7 +147,7 @@ function ConectionsTab() {
           você encontra os perfis de outros hóspedes aqui.{" "}
           <span className="underline cursor-pointer">Saiba mais</span>
         </p>
-        <button className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors">
+        <button className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors">
           Reservar uma viagem
         </button>
       </div>

@@ -74,7 +74,7 @@ export default function ReactivatePropertyMenu({
             type="button"
             onClick={ReactivateHandler}
             disabled={loading}
-            className="w-full cursor-pointer rounded-lg bg-pink-600 px-4 py-3 font-semibold text-white transition hover:bg-pink-700 disabled:opacity-60"
+            className="w-full cursor-pointer rounded-lg bg-green-600 px-4 py-3 font-semibold text-white transition hover:bg-green-700 disabled:opacity-60"
           >
             {loading ? "Reativando..." : "Confirmar"}
           </button>

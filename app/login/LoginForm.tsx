@@ -93,11 +93,11 @@ export default function LoginForm() {
             <div className="w-full max-w-lg px-4 py-18 bg-white sm:shadow-xl sm:rounded-4xl">
               <form onSubmit={handleSubmit} className="space-y-1 text-center">
                 <Image
-                  src="/img/logo.png"
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="position-relative top-px inline-block"
+                  src="/img/earthbnb-logo.png"
+                  alt="Earthbnb"
+                  width={48}
+                  height={48}
+                  className="inline-block"
                 />
                 <span className="block text-stone-700 text-3xl py-3">
                   Entrar ou cadastrar-se
@@ -136,7 +136,7 @@ export default function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="bg-linear-to-r from-red-500 via-rose-500 to-pink-600 text-white font-semibol
+                  className="bg-linear-to-r from-emerald-500 via-green-600 to-emerald-700 text-white font-semibol
           py-3 px-6 rounded-xl w-full mt-3 cursor-pointer"
                 >
                   {loading ? "Aguarde..." : "Entrar"}
@@ -196,11 +196,11 @@ export default function LoginForm() {
                 className="space-y-1 text-center"
               >
                 <Image
-                  src="/img/logo.png"
-                  alt=""
-                  width={40}
-                  height={40}
-                  className="position-relative top-px inline-block"
+                  src="/img/earthbnb-logo.png"
+                  alt="Earthbnb"
+                  width={48}
+                  height={48}
+                  className="inline-block"
                 />
                 <span className="block text-stone-700 text-3xl py-3">
                   cadastrar-se
@@ -245,7 +245,7 @@ export default function LoginForm() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="bg-linear-to-r from-red-500 via-rose-500 to-pink-600 text-white font-semibold py-3 px-6 rounded-xl w-full mt-3 cursor-pointer"
+                  className="bg-linear-to-r from-emerald-500 via-green-600 to-emerald-700 text-white font-semibold py-3 px-6 rounded-xl w-full mt-3 cursor-pointer"
                 >
                   {loading ? "Aguarde..." : "Cadastrar"}
                 </button>

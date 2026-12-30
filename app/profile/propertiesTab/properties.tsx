@@ -80,7 +80,7 @@ export default function MyProperties({ tab }: Props) {
           <button
             type="button"
             onClick={() => tab("newProperty")}
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 transition-colors"
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 transition-colors"
           >
             Publicar propriedade
           </button>
@@ -148,7 +148,7 @@ export default function MyProperties({ tab }: Props) {
             <p>ID: {property.id}</p>
             <button
               onClick={() => null}
-              className="bg-pink-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-pink-700 
+              className="bg-green-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-green-700 
 transition-colors"
             >
               Editar

@@ -56,7 +56,7 @@ export default function Reviews() {
           </p>
           <Link href={`/`}>
           <button
-            className="bg-pink-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-pink-700 
+            className="bg-green-600 text-white rounded-lg px-6 py-3 font-semibold hover:bg-green-700 
 transition-colors"
           >
             Comece já
@@ -115,7 +115,7 @@ transition-colors"
             <div className="flex flex-col h-full gap-1">
               <p className="text-neutral-600">ID: {review.property_id}</p>
               <Link href={`/property/${review.property_id}`}>
-              <button className="bg-pink-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-pink-700 
+              <button className="bg-green-600 text-white rounded-lg px-6 py-3  mt-auto font-semibold hover:bg-green-700 
 transition-colors">
           Editar
         </button>
