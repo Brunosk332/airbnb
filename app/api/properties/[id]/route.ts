@@ -18,11 +18,12 @@ export async function GET(
   }
 
   try {
-    // seleciona a propriedade
+    // seleciona a propriedade e as imagens
     const propertyResult = await pool.query(
-      "SELECT * FROM airbnb.properties WHERE id = $1",
-      [id],
+      `SELECT p.id, p.type, p.location, p.price_per_night, p.allows_pets, p.max_guests, p.bedrooms, p.bathrooms, p.has_wifi, p.has_parking, p.description, p.beds, p.status, u.name, (SELECT json_agg(json_build_object('url', i.url, 'category', i.category) ORDER BY CASE i.category WHEN 'cover' THEN 0 ELSE 1 END) FROM airbnb.images i WHERE i.property_id = p.id) AS images FROM airbnb.properties p JOIN airbnb.users u ON u.id = p.host_id WHERE p.id = $1`,
+      [propertyId],
     );
+
     // se a propriedade não existir retorna erro
     if (propertyResult.rows.length === 0) {
       return NextResponse.json(
@@ -30,15 +31,9 @@ export async function GET(
         { status: 404 },
       );
     }
-    // pega as imagens da propriedade
-    const imagesResult = await pool.query(
-      "SELECT url, category FROM airbnb.images WHERE property_id = $1 ORDER BY CASE category WHEN 'cover' THEN 0 ELSE 1 END",
-      [id],
-    );
     // devolve os dados da propriedade
     const property = {
       ...propertyResult.rows[0],
-      images: imagesResult.rows.map((row) => row.url ),
     };
 
     // retorna os dados da propriedade

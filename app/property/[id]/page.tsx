@@ -21,13 +21,15 @@ export default async function PropertyDetails({
   const property = res.data;
   const isPaused = property.status === "inactive";
 // imagens da propriedade
-  const gallery = property.images ?? [
-    property.imageUrl, 
-    property.imageUrl, 
-    property.imageUrl,
-    property.imageUrl,
-    property.imageUrl, 
-  ];
+  const gallery: string[] = property.images?.map(
+  (img: { url: string; category: string }) => img.url
+) ?? [
+  property.imageUrl,
+  property.imageUrl,
+  property.imageUrl,
+  property.imageUrl,
+  property.imageUrl,
+];
 
   return (
     <div className="min-h-screen w-full bg-white">
