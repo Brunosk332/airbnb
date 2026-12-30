@@ -73,6 +73,7 @@ export async function userReviews() {
     console.error(error);
     return {
       success: false,
+      reviews: [],
       message: "Você ainda não possui nenhuma avaliação",
     };
   }

@@ -34,6 +34,7 @@ export default function Reviews() {
   if (loading) {
     return <div>Carregando...</div>;
   }
+  console.log(reviews)
   // se não tiver avaliações, exibe que não foram feito avaliações ainda
   if (reviews.length === 0) {
     return (
