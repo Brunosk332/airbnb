@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     }
     // pega do banco de dados os dados do usuário
     const result = await pool.query(
-      "SELECT id, name, email, is_host, password_hash FROM airbnb.users WHERE email = $1",
+      "SELECT id, name, email, is_host, description, description_updated_at, avatar_url, avatar_updated_at, NOW() - INTERVAL '3 days' AS reset_time, password_hash FROM airbnb.users WHERE email = $1",
       [email],
     );
     // declara const user contendo os dados do usuário
@@ -67,12 +67,17 @@ export async function POST(request: Request) {
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
     });
-    // retorna o usuário com id nome email e is_host
+    // retorna os dados completos do usuário (sem o password_hash)
     return NextResponse.json({
       id: user.id,
       name: user.name,
       email: user.email,
       is_host: user.is_host,
+      description: user.description,
+      description_updated_at: user.description_updated_at,
+      avatar_url: user.avatar_url,
+      avatar_updated_at: user.avatar_updated_at,
+      reset_time: user.reset_time,
     });
   } catch (error) {
     console.error(error);
