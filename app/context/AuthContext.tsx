@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useContext,
@@ -69,7 +70,7 @@ function toUser(data: {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loadingFetch, setLoadingFetch] = useState(true);
-
+  const router = useRouter();
   // Ao carregar o site, verifica se já existe sessão ativa
   useEffect(() => {
     async function fetchUser() {
@@ -163,6 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       // seta o user com null
       setUser(null);
+      router.push("/")
       return { success: true };
     } catch {
       return { success: false, message: NETWORK_ERROR };
