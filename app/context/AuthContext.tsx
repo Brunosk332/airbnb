@@ -43,7 +43,7 @@ const NETWORK_ERROR = "Erro de conexão. Tente novamente.";
 
 // Converte o formato da API 'is_host' para o formato do front 'isHost'.
 function toUser(data: {
-  id: number;
+  user_id: number;
   name: string;
   email: string;
   is_host: boolean;
@@ -54,7 +54,7 @@ function toUser(data: {
   reset_time: string;
 }): User {
   return {
-    userId: data.id,
+    userId: data.user_id,
     name: data.name,
     email: data.email,
     isHost: data.is_host,
@@ -156,7 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function logout(): Promise<AuthResult> {
     try {
       // chama a API de logout
-      const res = await fetch("/api/logout", { method: "POST" });
+      const res = await fetch("/api/logout", { method: "DELETE" });
       // verifica se tudo ocorreu com sucesso
       if (!res.ok) {
         return { success: false, message: "Não foi possível sair." };

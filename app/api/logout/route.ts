@@ -3,7 +3,7 @@ import pool from "@/lib/db";
 import { getSessionUser } from "@/lib/auth";
 import { cookies } from "next/headers";
 // API
-export async function POST() {
+export async function DELETE() {
   try {
     // pega o cookie da sessão do usuário
     const user = await getSessionUser();
