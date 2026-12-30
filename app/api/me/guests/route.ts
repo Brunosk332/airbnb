@@ -16,8 +16,8 @@ export async function GET() {
     // verifica se o usuário é host
     if (!user.is_host) {
       return NextResponse.json(
-        { error: "Você ainda não desbloqueou esta funcionalidade" },
-        { status: 403 },
+        [],
+        { status: 200 },
       );
     }
     // seleciona o usuáario, propriedade, reserva e dados da avaliação dos hóspedes
