@@ -1,8 +1,9 @@
+
 import SimpleHeader from "../components/header/simpleHeader";
 import FooterFull from "../components/footer/footer";
 import ContactForm from "./contactForm";
 
-// página de contato (Server Component)
+// página de contato 
 export default function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col bg-white">
@@ -37,8 +38,15 @@ export default function ContactPage() {
 
             <div className="flex flex-col gap-4 text-sm">
               <div>
-                <p className="font-semibold text-neutral-900">E-mail</p>
-                <p className="text-neutral-600">contato@earthbnb-projeto.com</p>
+                <p className="font-semibold text-neutral-900">WhatsApp</p>
+                <a
+                  href="https://wa.me/5554999123680"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-green-700 font-medium hover:underline"
+                >
+                  +55 (54) 99912-3680
+                </a>
               </div>
 
               <div>
@@ -52,6 +60,15 @@ export default function ContactPage() {
                 <p className="font-semibold text-neutral-900">Localização</p>
                 <p className="text-neutral-600">Brasil</p>
               </div>
+
+              <a
+                href="https://wa.me/5554999123680"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 block w-full rounded-lg bg-green-600 px-4 py-2.5 text-center font-semibold text-white transition-colors hover:bg-green-700"
+              >
+                Chamar no WhatsApp
+              </a>
             </div>
           </div>
 
