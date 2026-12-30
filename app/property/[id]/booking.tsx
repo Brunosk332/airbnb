@@ -43,7 +43,7 @@ export default function Booking({ property }: BookingProps) {
           <p className="text-sm text-neutral-500 hover:cursor-pointer" onClick={() => setGuestsMenu(!guestsMenu)}>
             {guests} Hóspedes(s)
           </p>
-        </div>a
+        </div>
       </div>
       <button
         onClick={handleBooking}

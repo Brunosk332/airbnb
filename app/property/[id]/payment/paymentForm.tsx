@@ -284,7 +284,6 @@ export default function PaymentForm({
                 </button>
               </div>
             </div>
-            <button onClick={() => setSuccessMenu(true)}>oi</button>
             <div className="border-t mt-4 pt-4">
               <p className="font-semibold">Hóspedes</p>
               <div className="flex justify-between items-center">

@@ -59,7 +59,7 @@ export async function DeleteReview(reviewId: number) {
     // verifica se a API retornou sucesso
     if (!res.ok) {
       return {
-        succcess: false,
+        success: false,
         message: data.error ?? "Erro ao deletar Avaliação",
       };
     }

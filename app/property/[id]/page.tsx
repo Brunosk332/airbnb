@@ -77,10 +77,10 @@ export default async function PropertyDetails({
               <div className="w-12 h-12 rounded-full bg-neutral-200" />
               <div>
                 <p className="font-medium">
-                  Anfitriã(o): {property.hostName ?? "Anfitrião"}
+                  Anfitriã(o): {property.host_name ?? "Anfitrião"}
                 </p>
-                {property.isSuperhost && (
-                  <p className="text-sm text-neutral-500">Superhost</p>
+                {property.ishost && (
+                  <p className="text-sm text-neutral-500">host</p>
                 )}
               </div>
             </div>
