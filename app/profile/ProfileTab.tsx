@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useAuth, type User } from "../context/AuthContext";
 import PastBookings from "./pastBookings";
 import Bookings from "./bookingsTab/bookings";
-import PropertyBody from "./newProperty/propertyBody";
+import PropertyBody from "./newProperty/PropertyBody";
 import Reviews from "./reviewsTab/reviewsTab";
 import MyProperties from "./propertiesTab/properties";
 import { getNextTab, setNextTab } from "./nextTab";
