@@ -20,7 +20,7 @@ export async function GET(
   try {
     // seleciona a propriedade e as imagens
     const propertyResult = await pool.query(
-      `SELECT p.id, p.type, p.location, p.price_per_night, p.allows_pets, p.max_guests, p.bedrooms, p.bathrooms, p.has_wifi, p.has_parking, p.description, p.beds, p.status, u.name, (SELECT json_agg(json_build_object('url', i.url, 'category', i.category) ORDER BY CASE i.category WHEN 'cover' THEN 0 ELSE 1 END) FROM airbnb.images i WHERE i.property_id = p.id) AS images FROM airbnb.properties p JOIN airbnb.users u ON u.id = p.host_id WHERE p.id = $1`,
+      `SELECT p.id, p.type, p.location, p.price_per_night, p.allows_pets, p.max_guests, p.bedrooms, p.bathrooms, p.has_wifi, p.has_parking, p.description, p.beds, p.status, u.name, u.avatar_url, (SELECT json_agg(json_build_object('url', i.url, 'category', i.category) ORDER BY CASE i.category WHEN 'cover' THEN 0 ELSE 1 END) FROM airbnb.images i WHERE i.property_id = p.id) AS images FROM airbnb.properties p JOIN airbnb.users u ON u.id = p.host_id WHERE p.id = $1`,
       [propertyId],
     );
 
